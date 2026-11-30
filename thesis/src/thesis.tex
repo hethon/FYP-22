@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\usepackage{hyperref}
+
+\usepackage{catchfile}
+\CatchFileDef{\docversion}{../VERSION}{\endlinechar=-1}
+
+\setlength{\emergencystretch}{3em}
+
+\addbibresource{refs.bib}
+
+\title{LaTeX Project Template}
+\author{}
+\date{Version~\docversion}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+
+\printbibliography
+
+\end{document}

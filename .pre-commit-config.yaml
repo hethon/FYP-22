@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://www.schemastore.org/prek.json
+
+default_install_hook_types:
+  - pre-commit
+  - pre-push
+
+default_stages:
+  - pre-commit
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-toml
+      - id: check-yaml
+      - id: check-jsonc
+        types: [json]
+        files: '(^|/)(settings|extensions)\.json$'
+        args: [--allow-trailing-commas]
+      - id: end-of-file-fixer
+        args: [--check]
+      - id: mixed-line-ending
+        args: [--fix, no]
+      - id: normalize-indentation
+        args: [--check]
+      - id: trailing-whitespace
+        args: [--check]
+
+  - repo: https://github.com/jolars/badness-pre-commit
+    rev: v0.29.0
+    hooks:
+      - id: badness-lint
+      - id: badness-format
+        args: [--check]
+
+  - repo: local
+    hooks:
+      - id: tectonic-unique-outputs
+        name: unique tectonic output names
+        entry: bash scripts/check-output-names.sh
+        language: system
+        files: '(^|/)Tectonic\.toml$'
+        pass_filenames: false
+
+      - id: knope-validate
+        name: validate knope.toml
+        entry: knope --validate
+        language: system
+        files: '(^|/)knope\.toml$'
+        pass_filenames: false
+
+      - id: tectonic-build
+        name: tectonic build
+        # builds every Tectonic workspace in the repo
+        entry: bash -c 'for f in $(git ls-files "*Tectonic.toml"); do (cd "$(dirname "$f")" && tectonic -X build) || exit 1; done'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages:
+          - pre-push
