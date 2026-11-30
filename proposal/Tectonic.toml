@@ -1,12 +1,12 @@
 [doc]
-name = "latex-project-template"
+name = "fyp-proposal"
 bundle = "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar"
 
 [[output]]
-name = "thesis"
+name = "proposal"
 type = "pdf"
 inputs = [
-    "thesis.tex",
+    "proposal.tex",
 ]
 synctex = true
 shell_escape = false

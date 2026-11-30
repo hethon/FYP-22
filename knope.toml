@@ -1,11 +1,11 @@
 [changes]
 ignore_conventional_commits = true
 
-[packages.thesis]
+[packages.proposal]
 versioned_files = [
-    { path = "thesis/VERSION", regex = '(?<version>\d+\.\d+\.\d+)' },
+    { path = "proposal/VERSION", regex = '(?<version>\d+\.\d+\.\d+)' },
 ]
-changelog = "thesis/CHANGELOG.md"
+changelog = "proposal/CHANGELOG.md"
 
 # (===
 [[workflows]]
