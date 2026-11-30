@@ -1,21 +1,16 @@
-\documentclass{article}
-\usepackage[backend=biber,style=authoryear]{biblatex}
-\usepackage{hyperref}
+\documentclass[a4paper,12pt,twoside]{article}
+
+\newcommand{\doctitle}{Amharic Input Method for Android Optimized for Typing
+  Speed and Accuracy}
 
 \usepackage{catchfile}
 \CatchFileDef{\docversion}{../VERSION}{\endlinechar=-1}
 
-\setlength{\emergencystretch}{3em}
+\input{preamble}
 
 \addbibresource{refs.bib}
 
-\title{Amharic Input Method for Android Optimized for Typing Speed and Accuracy}
-\author{}
-\date{Version~\docversion}
-
 \begin{document}
-
-\maketitle
 
 \input{frontmatter/cover}
 
@@ -34,7 +29,7 @@
 \input{sections/13-expected-deliverables}
 \input{sections/14-work-plan}
 
-\printbibliography
+\printbibliography[title=References]
 
 \input{backmatter/approval}
 \input{backmatter/ethical-screening}
