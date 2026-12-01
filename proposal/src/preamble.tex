@@ -48,6 +48,8 @@
 % Tables and figures
 \usepackage{etoolbox}
 \usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{images/}}
 \usepackage{caption}
 \captionsetup{
   font={small,singlespacing},
@@ -73,6 +75,9 @@
 % it; fancyhdr's default subsection mark would otherwise override it
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
 \renewcommand{\subsectionmark}[1]{}
+% fancyhdr would otherwise put a header and page number on the blank page
+% inserted automatically by \cleardoublepage
+\usepackage{emptypage}
 
 % References
 \usepackage{csquotes}
@@ -80,4 +85,4 @@
 \renewcommand*{\bibfont}{\singlespacing}
 
 % Links
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}

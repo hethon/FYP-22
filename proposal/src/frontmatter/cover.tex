@@ -1,1 +1,52 @@
-% Cover block: title, students and IDs, advisor, co-advisor, category, complexity class
+\newcommand{\monthyear}{%
+  \ifcase\month\or January\or February\or March\or April\or May\or June\or
+  July\or August\or September\or October\or November\or December\fi
+  \ \number\year}
+
+\begin{titlepage}
+  \centering
+  \singlespacing
+  \setlength{\parskip}{0pt}
+
+  \includegraphics[height=3cm]{addis-ababa-university-logo-black}
+
+  \vspace{1.5em}
+  {\fontsize{16}{19}\selectfont\bfseries Addis Ababa University\par}
+  \vspace{0.5em}
+  {\fontsize{14}{17}\selectfont\bfseries College of Natural and Computational
+    Sciences\par}
+  {\fontsize{14}{17}\selectfont\bfseries Department of Computer Science\par}
+
+  \vfill
+
+  {\fontsize{16}{19}\selectfont\bfseries\MakeUppercase{\doctitle}\par}
+
+  \vspace{2em}
+  \begin{minipage}{0.85\textwidth}
+    \centering
+    A project proposal submitted to the Department of Computer Science in
+    partial fulfillment of the requirements for the degree of Bachelor of
+    Science in Computer Science
+  \end{minipage}
+
+  \vspace{2em}
+  \begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+    Abdulaziz Jemal   & UGR/4218/15 \\
+    Abraham Bosha     & UGR/3721/15 \\
+    Henok Tesfamikael & UGR/5062/15 \\
+    Kal Muluneh       & NSR/7795/15 \\
+  \end{tabular}
+
+  \vspace{1em}
+  Advisor: Ato Mekonnen G.
+
+  \vspace{1em}
+  Primary project category: Software and application development\par Proposed
+  complexity class: High
+
+  \vfill
+
+  Addis Ababa,
+  \monthyear\par
+  {\small Version~\docversion\par}
+\end{titlepage}
