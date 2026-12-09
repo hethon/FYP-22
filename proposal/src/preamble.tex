@@ -21,10 +21,11 @@
   Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
   BoldItalicFont=*-bolditalic,
 ]
-% Lessan has no bold weight, so bold is synthesized
+% AbyssinicaSIL has no bold weight, so bold is synthesized
 \newfontfamily\ethiopicfont[
-  Path = fonts/ethiopic-lessan/, AutoFakeBold = 1.5,
-]{Ethiopic_Lessan_Regular_3327b2a6dc.ttf}
+  Path = fonts/AbyssinicaSIL-2.300/, AutoFakeBold = 1.5, Script = Ethiopic,
+  Scale = 1.18
+]{AbyssinicaSIL-Regular.ttf}
 \newcommand{\geez}[1]{{\ethiopicfont #1}}
 
 % Spacing and lists
