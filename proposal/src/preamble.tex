@@ -10,12 +10,13 @@
 ]{geometry}
 
 % Fonts
-% TeX Gyre fonts are metric-compatible stand-ins for Times New Roman and
+% STIX Two Text and TeX Gyre Cursor serve as open-source replacements for Times New Roman and
 % Courier New, which the Tectonic bundle does not ship
 \usepackage{fontspec}
-\setmainfont{texgyretermes}[
-  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
-  BoldItalicFont=*-bolditalic,
+\usepackage{microtype}
+\setmainfont{STIXTwoText}[
+  Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold,ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
 ]
 \setmonofont{texgyrecursor}[
   Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
