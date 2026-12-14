@@ -1,1 +1,68 @@
 \section{Background}
+
+\subsection{The Amharic Language and Ethiopic Script}
+
+Amharic is an Afro-Asiatic language belonging to the Semitic branch and serves
+as one of the official working languages of the Federal Democratic Republic of
+Ethiopia. Spoken by approximately 78 million people worldwide, it ranks as the
+29th most spoken language globally~\cite{ethnologue2026top200}. Beyond
+government administration, Amharic is one of the primary mediums for education,
+print and broadcast media, commerce, and daily digital communication across
+Ethiopia.
+
+Amharic is written in the indigenous \textit{Ge'ez} (Ethiopic) script, which
+operates as an \textit{abugida} (alphasyllabary). In an abugida, each character
+represents a consonant together with a vowel, and systematic modifications to a
+base consonant glyph mark the different vowels. For example, the consonant
+\geez{ሰ} takes the forms \geez{ሰ}, \geez{ሱ}, \geez{ሲ}, \geez{ሳ}, \geez{ሴ},
+\geez{ስ}, and \geez{ሶ}, where each form is the same consonant paired with a
+different vowel. The script is organized into many such consonant rows of up to
+seven vowel forms (with additional labialized forms for some consonants),
+alongside its own numerals and punctuation marks. In total, the Ethiopic script
+character set spans more than 230 distinct glyphs~\cite{unicode18_ethiopic}.
+
+\subsection{Digital Text Entry and Input Method Editors}
+
+Typing scripts with hundreds of characters, such as Ethiopic, on keyboards
+designed for the 26-letter Latin alphabet is challenging. To address this,
+operating systems use an \textit{Input Method Editor (IME)}, which converts
+keystrokes or touch inputs into characters and symbols unavailable on standard
+keyboards. Traditionally, Ethiopic IMEs have followed two main approaches:
+
+\begin{enumerate}
+  \item \textbf{Direct Grid Layouts:} Virtual keyboards display subsets of base
+        consonants and expand into pop-up menus or secondary grids for the seven
+        vowel orders, requiring users to visually scan and tap through
+        multi-layered character matrices.
+  \item \textbf{Phonetic Transliteration:} Users type Amharic words phonetically
+        using familiar Latin (QWERTY) characters, and the IME dynamically maps
+        those Latin keystrokes into corresponding Ethiopic characters. Early
+        standardization efforts, such as the System for Ethiopic Representation
+        in ASCII (SERA)~\cite{sera1997}, established deterministic
+        ASCII-to-Ethiopic mapping rules based on consonant-vowel combinations.
+\end{enumerate}
+
+Despite the availability of these options, many Amharic speakers write Amharic
+phonetically using raw Latin characters on social media platforms and instant
+messaging applications~\cite{destaw-etal-2022-question, abebaw2023}. Because
+everyday online writers rarely follow strict academic transliteration standards
+like SERA, informal Latin-script Amharic exhibits wide spelling
+variations~\cite{abebaw2023}.
+
+\subsection{The Mobile Ecosystem and Android IME Architecture}
+
+In Ethiopia, everyday digital communication takes place predominantly on
+smartphones rather than personal computers. The country has over 31 million
+internet users and 105 million active cellular
+connections~\cite{datareportal2027ethiopia}. Among mobile devices accessing the
+internet in Ethiopia, the Android operating system dominates with 94.71\% of
+market share, compared to 5.17\% for iOS~\cite{statcounter2026android}.
+
+On the Android platform, text entry is implemented through a dedicated IME
+framework. An Android IME is a specialized system service (extending the
+\texttt{Input\-Method\-Service} class) that captures user touch events from an
+on-screen virtual keyboard, executes character composition or predictive text
+logic, and commits finalized Unicode text into active application fields via an
+\texttt{Input\-Connection} interface. Because Android allows users to replace
+the default system keyboard with third-party IMEs, the platform provides an
+extensible architecture for building customized, language-specific typing tools.
