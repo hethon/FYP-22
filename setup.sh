@@ -48,7 +48,7 @@ declare -A TOOLS=(
     [tectonic,version]="0.17.0"
 
     # formatter and linter
-    [badness]="https://raw.githubusercontent.com/hethon/ingen/v0.4.1/examples/badness/installers/installer.sh"
+    [badness]="https://raw.githubusercontent.com/hethon/ingen/f8de535/examples/badness/installers/installer.sh"
     [badness,version]="1.0.0"
 
     # changelog manager
