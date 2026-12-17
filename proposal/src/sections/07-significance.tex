@@ -1,1 +1,48 @@
 \section{Significance}
+
+This project offers practical, linguistic, and technical benefits across three
+areas:
+
+\begin{enumerate}
+  \item \textbf{Improved Everyday Mobile Text Entry:} By combining a familiar
+        QWERTY layout with deferred commit, flexible many-to-many
+        transliteration, error tolerance, and statistical word prediction, the
+        IME reduces the friction of writing Amharic on Android smartphones.
+        Integrated Ge'ez numeral conversion, Ethiopic punctuation lookup, fast
+        verbatim and toggle escapes for English words, and single-session commit
+        reversal address workflow interruptions common in daily bilingual
+        messaging, academic note-taking, and professional writing. Because all
+        inference runs offline on the device, users experience consistent
+        responsiveness without mobile data costs or transmitting keystrokes to
+        external servers.
+
+  \item \textbf{Support for Conventional Amharic Orthography:} Rather than
+        forcing users to memorize rare characters or flattening homophones to a
+        single arbitrary glyph, the system resolves conventional spellings
+        across Amharic's historical homophone families
+        (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+        \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}) using
+        corpus-informed priors~\cite{cowley1967standardisation, nigatu2025case}.
+        Making conventional spelling, traditional Ethiopic punctuation, and
+        Ge'ez numerals convenient inside a single typing flow helps maintain
+        written script standards in routine digital communication. More broadly,
+        making native Ethiopic text entry practical on smartphones reduces the
+        amount of Amharic written ad hoc in the Latin script
+        online~\cite{destaw-etal-2022-question}, expanding the supply of
+        native-script digital text available for future Ethiopian NLP corpora
+        and research~\cite{tonja-etal-2023-natural}.
+
+  \item \textbf{Methodological and Reproducible Engineering Value:} From a
+        research and software engineering standpoint, the project formalizes the
+        separation between legitimate informal transliteration variation and
+        unintended typing errors, documents a 34-row many-to-many mapping
+        schema, and evaluates statistical decoding and N-gram trade-offs under
+        strict mobile memory and latency constraints~\cite{kifle-2019-amharic}.
+        In addition, its comparative evaluation methodology, pairing automated
+        accuracy and Keystroke Savings benchmarks with controlled user studies
+        measuring Words Per Minute and error rates, establishes reproducible
+        baselines for Amharic IMEs. The modular separation between the Android
+        shell and pure Kotlin NLP components also allows future researchers to
+        extend the framework to related Ethiopic-script languages such as
+        Tigrinya.
+\end{enumerate}
