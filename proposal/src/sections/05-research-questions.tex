@@ -1,1 +1,80 @@
-\section{Research or Development Questions}
+\section{Research and Development Questions}
+
+To guide design trade-offs and empirical validation, the project addresses four
+research and development questions, each linked to specific objectives and a
+concrete method of verification:
+
+\begin{enumerate}[label=\textbf{RQ\arabic*:}, leftmargin=*]
+  \item \textbf{Candidate Generation and Variation--Error Decoding (SO2, SO5):}
+        How do alternative decoding strategies, such as weighted lattice or
+        finite-state search versus longest-match segmentation with edit-distance
+        correction, compare in Top-1 and Top-5 conversion accuracy,
+        out-of-vocabulary fallback quality, and per-keystroke latency under
+        informal Latin spelling variations and typing errors?
+        \begin{itemize}
+          \item \textit{Evaluation method:} Controlled ablation experiments on a
+                held-out benchmark covering standard spellings, legitimate
+                orthographic variations, and typing errors, measuring
+                Top-1\slash Top-5 accuracy and median\slash 95th-percentile
+                latency on target Android hardware.
+        \end{itemize}
+
+  \item \textbf{Conventional Homophone Disambiguation (SO1, SO2, SO5):} To what
+        extent can corpus-derived unigram and contextual N-gram priors,
+        normalized against a canonical homophone reference list, disambiguate
+        Amharic's historical homophone families
+        (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+        \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}) without collapsing
+        conventional orthographic distinctions?
+        \begin{itemize}
+          \item \textit{Evaluation method:} Measuring word-level homophone
+                accuracy on canonically spelled held-out sentences, comparing
+                unnormalized versus normalized training corpora and unigram
+                versus contextual scoring.
+        \end{itemize}
+
+  \item \textbf{Statistical Prediction and Memory Trade-offs (SO3, SO5):} Which
+        N-gram order and smoothing or backoff scheme, combined with prefix-based
+        word completion and local user-dictionary adaptation, achieves the
+        strongest Keystroke Savings within an offline mobile storage budget for
+        morphologically rich Amharic?
+        \begin{itemize}
+          \item \textit{Evaluation method:} Offline sequence-prediction tests
+                evaluating Keystroke Savings, Top-1\slash Top-5 next-word
+                accuracy, and serialized lexicon\slash model size across N-gram
+                orders (e.g., bigram versus trigram) and smoothing baselines.
+        \end{itemize}
+
+  \item \textbf{Comparative Typing Speed, Accuracy, and Usability (SO4, SO6):}
+        Does an offline deferred-commit phonetic IME with integrated prediction,
+        numeral\slash punctuation conversion, and commit reversal improve typing
+        speed (Words Per Minute), error rate, and System Usability Scale (SUS)
+        scores compared to representative Android baselines (Desh, Hahu, and Fyn
+        Geez)?
+        \begin{itemize}
+          \item \textit{Evaluation method:} A counterbalanced user study with
+                native Amharic speakers typing standardized Amharic and
+                mixed-input prompts (including numerals and punctuation),
+                comparing WPM, error rate, SUS scores, and KSPC (across phonetic
+                baselines).
+        \end{itemize}
+\end{enumerate}
+
+\subsection*{Hypotheses}
+
+Based on the proposed architecture, the experimental evaluation tests three
+working hypotheses:
+
+\begin{itemize}
+  \item \textbf{H1:} Explicitly separating many-to-many variation rules from
+        confidence-scored error correction yields higher Top-1 accuracy on mixed
+        variant and misspelled inputs than rigid rule matching or uncalibrated
+        correction alone.
+  \item \textbf{H2:} Training statistical priors on homophone-audited corpora
+        and scoring candidates in context improves conventional homophone
+        selection accuracy compared to unnormalized or unigram-only baselines.
+  \item \textbf{H3:} Combining deferred-commit phonetic entry with prefix
+        completion, next-word prediction, and single-session undo achieves
+        higher typing speed (WPM) and lower corrected error rates in user trials
+        than existing Amharic Android baselines.
+\end{itemize}
