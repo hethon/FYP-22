@@ -2,4 +2,55 @@
 
 \subsection*{General Objective}
 
+To design, implement, and evaluate an offline, privacy-preserving Android Input
+Method Editor (IME) that increases Amharic mobile typing speed and orthographic
+accuracy through many-to-many phonetic transliteration, variation- and
+error-tolerant decoding, conventional homophone resolution, and statistical word
+prediction.
+
 \subsection*{Specific Objectives}
+
+\begin{enumerate}[label=\textbf{SO\arabic*:}, leftmargin=*]
+  \item \textbf{Curate and normalize an Amharic lexical corpus:} Compile a
+        cleaned word-frequency lexicon and sentence corpus from existing
+        published Amharic datasets, audit and restore conventional spellings
+        across the four homophone families
+        (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+        \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}), and compress the
+        resulting vocabulary and N-gram tables to fit comfortably within mobile
+        on-device storage budgets.
+
+  \item \textbf{Design and implement an intelligent transliteration decoder:}
+        Build an offline decoding engine implementing the project's 34-row
+        many-to-many mapping schema that separates legitimate spelling
+        variations from typing errors, ranks conventional homophones via corpus
+        priors, and provides common-homophone fallback for out-of-vocabulary
+        words, targeting at least 85\% Top-1 and 95\% Top-5 conversion accuracy
+        on held-out test sets with per-keystroke latency below 20~ms on
+        mid-range Android devices.
+
+  \item \textbf{Develop statistical word prediction and personalization:}
+        Implement an on-device prediction module combining prefix-based word
+        completion, smoothed N-gram next-word prediction, and a local user
+        dictionary that adapts to newly learned words while achieving measurable
+        Keystroke Savings over unassisted phonetic entry.
+
+  \item \textbf{Build the Android IME and companion application:} Develop a
+        custom Kotlin \texttt{InputMethodService} and companion setup app
+        supporting a clean QWERTY deferred-commit workflow, whole-number Ge'ez
+        numeral conversion, Ethiopic punctuation lookup, single-tap verbatim and
+        layout escapes, single-session commit reversal, and standard utilities
+        including emoji and clipboard history.
+
+  \item \textbf{Benchmark algorithmic trade-offs and phonetic baselines:}
+        Evaluate alternative decoding and N-gram smoothing configurations, and
+        compare the complete engine against existing Amharic phonetic keyboards
+        (Desh and Hahu) using Top-1\slash Top-5 accuracy, Keystrokes Per
+        Character (KSPC), memory footprint, and response latency.
+
+  \item \textbf{Evaluate real-world typing speed, accuracy, and usability:}
+        Conduct an ethically approved, consent-based comparative user study with
+        native Amharic speakers measuring typing speed (Words Per Minute), error
+        rate, and System Usability Scale (SUS) scores against Desh, Hahu, and
+        Fyn Geez.
+\end{enumerate}
