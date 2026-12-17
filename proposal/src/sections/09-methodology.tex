@@ -1,1 +1,148 @@
 \section{Methodology}
+
+\subsection{Methodology Selection and Rationale}
+
+This project adopts a hybrid \textbf{Design Science Research Methodology (DSRM)}
+paired with \textbf{iterative incremental software development}. DSRM is well
+suited because the work combines the engineering of a usable software artifact
+(an offline Android IME) with empirical investigation of competing statistical
+decoding and language-modeling techniques. Purely linear models such as
+Waterfall are unsuitable because key algorithmic choices, including lattice
+pruning thresholds, error-penalty weights, and N-gram backoff parameters,
+require iterative experimentation against held-out Amharic benchmarks.
+Incremental delivery also allows the Android application shell, transliteration
+decoder, prediction engine, and corpus pipeline to be built and verified
+independently behind clean interfaces before integration.
+
+\subsection{Achievement Strategy by Specific Objective}
+
+Table~\ref{tab:obj_method_map} summarizes how each specific objective
+(\textbf{SO1}--\textbf{SO6}) will be realized and evaluated.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.2cm}P{4.3cm}P{4.3cm}P{3.8cm}@{}}
+  \caption{Alignment of Specific Objectives with Methods and Evaluation Measures}
+  \label{tab:obj_method_map} \\
+  \toprule
+  \textbf{Obj.} & \textbf{Primary Work Package} & \textbf{Method / Activity} & \textbf{Success Measure} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{Obj.} & \textbf{Primary Work Package} & \textbf{Method / Activity} & \textbf{Success Measure} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{SO1} & WP4: Corpus Engineering &
+  Select cleaned published corpora; audit homophones against a canonical wordlist; build trie and N-gram tables &
+  Verified homophone consistency; compressed on-device asset size \\
+  \addlinespace
+  \textbf{SO2} & WP2: Intelligent Transliteration &
+  Implement 34-row many-to-many lattice\slash edit decoding; compare scoring variants; add OOV fallback &
+  $\ge$85\% Top-1, $\ge$95\% Top-5 accuracy; $<$20~ms keystroke latency \\
+  \addlinespace
+  \textbf{SO3} & WP3: Word Prediction &
+  Build trie prefix completion, smoothed N-gram next-word prediction, and local user-dictionary adaptation &
+  Positive Keystroke Savings over unassisted phonetic entry \\
+  \addlinespace
+  \textbf{SO4} & WP1: Android App \& IME &
+  Develop Kotlin \texttt{InputMethodService}, companion app, converters, utilities, and session revert &
+  All functional requirements pass integration and device tests \\
+  \addlinespace
+  \textbf{SO5} & WP4: QA \& Evaluation &
+  Run offline ablation suites and benchmark against Hahu and Desh phonetic inputs &
+  Comparative accuracy, KSPC, memory footprint, and latency \\
+  \addlinespace
+  \textbf{SO6} & WP4: QA \& Evaluation &
+  Conduct counterbalanced user typing study against Desh, Hahu, and Fyn Geez &
+  Typing speed (WPM), error rate, and SUS usability score \\
+\end{longtable}
+\endgroup
+
+\subsection{Corpus Curation and Homophone Normalization (SO1)}
+
+Data preparation prioritizes existing cleaned, publicly available Amharic
+corpora (such as published news archives, encyclopedic dumps, and open academic
+NLP lexicons) while avoiding raw social media text where homophone usage is
+heavily degraded. All candidate datasets will be verified for licensing
+compatibility prior to inclusion. If a useful source corpus exhibits homophone
+collapse or inconsistency, a canonical reference wordlist derived from
+authoritative published Amharic literature (such as the 1962 Amharic Bible and
+standard Amharic dictionaries) will be used to audit and restore conventional
+spellings across the four homophone families without merging distinct
+groups~\cite{nigatu2025case}. From the cleaned corpus, unigram, bigram, and
+trigram counts will be extracted and serialized into compact prefix-trie and
+lookup structures for offline mobile deployment.
+
+\subsection{Algorithmic Design and Comparative Exploration (SO2, SO3)}
+
+Because optimal decoding and prediction strategies under Amharic morphological
+richness and mobile memory constraints cannot be assumed in advance, the NLP
+modules will be implemented in pure Kotlin (testable on the JVM without an
+Android emulator) to allow systematic ablation testing:
+
+\begin{itemize}
+  \item \textbf{Transliteration and Error Decoding (WP2):} Rather than relying
+        on greedy one-to-one mapping, the decoder will apply the 34-row
+        many-to-many schema using weighted lattice or finite-state search
+        principles~\cite{hellsten-etal-2017-transliterated}. Candidate scoring
+        will distinguish zero-penalty schema variations (e.g., \texttt{bet}
+        vs.\ \texttt{biet}) from edit-distance penalties representing typing
+        mistakes (e.g., \texttt{salam} for \geez{ሰላም}), combined with
+        corpus-derived noisy-channel priors~\cite{gezmu-etal-2018-portable}.
+        Multiple decoding and pruning configurations will be compared, with a
+        deterministic common-homophone fallback for out-of-vocabulary words.
+  \item \textbf{Word Prediction and Personalization (WP3):} Word completion will
+        match transliterated prefixes against frequency-weighted lexicon tries,
+        while next-word prediction will compare bigram and trigram models under
+        statistical smoothing and backoff schemes (such as Kneser-Ney smoothing
+        versus interpolated backoff)~\cite{kifle-2019-amharic}. Accepted words
+        and user corrections will update a lightweight local user dictionary to
+        adapt rankings over time.
+\end{itemize}
+
+\subsection{Incremental Android Engineering (SO4)}
+
+The Android IME and companion app (WP1) will be constructed from scratch in
+Kotlin using clean \texttt{Transliterator} and \texttt{Predictor} service
+interfaces. Development proceeds in four increments: (1)~a minimal QWERTY
+\texttt{InputMethodService} backed by dummy stubs alongside standalone Ge'ez
+numeral and Ethiopic punctuation converters; (2)~integration of the many-to-many
+decoder and cleaned lexicon; (3)~addition of error correction, word completion,
+next-word prediction, user dictionary, and single-session commit reversal; and
+(4)~addition of the companion setup wizard, interactive mapping guide, themes,
+emoji panel, and clipboard history.
+
+\subsection{Testing, Benchmarking, and User Evaluation (SO5, SO6)}
+
+Evaluation combines automated software testing, offline NLP benchmarking, and a
+controlled human user study:
+
+\begin{enumerate}
+  \item \textbf{Automated Functional and Performance Testing:} Unit tests will
+        verify transliteration rules, numeral and punctuation edge cases,
+        decoder ranking, and span-tracking invariants. Android instrumentation
+        tests will measure median and 95th-percentile per-keystroke latency and
+        peak heap memory on mid-range devices.
+  \item \textbf{Offline Algorithmic Benchmarks:} A held-out evaluation suite
+        comprising canonical sentences, legitimate Latin spelling variations,
+        and synthetic\slash realistic typing errors will measure Top-1 and Top-5
+        conversion accuracy, homophone resolution accuracy, next-word prediction
+        accuracy, and Keystroke Savings. Where applicable, identical Latin input
+        sequences will be evaluated against Desh and Hahu to compare KSPC and
+        conversion accuracy fairly among phonetic keyboards.
+  \item \textbf{Controlled User Evaluation:} Following ethical screening and
+        informed consent, volunteer native Amharic Android users will transcribe
+        standardized Amharic sentences and mixed numeral\slash punctuation
+        prompts across the proposed IME, Desh, Hahu, and Fyn Geez in a
+        counterbalanced order to minimize learning effects. Performance will be
+        quantified using Words Per Minute (WPM), corrected and uncorrected error
+        rates, and System Usability Scale (SUS) questionnaires, analyzed using
+        appropriate paired statistical tests.
+\end{enumerate}
