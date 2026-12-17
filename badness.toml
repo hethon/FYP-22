@@ -12,6 +12,7 @@
 # extend-exclude = []
 
 [format]
+skip-environments = ["longtable"]
 # line-width = 80  # 0 disables width-based wrapping
 # indent-width = 2
 # item-indent = "hang"  # hang | indent | none

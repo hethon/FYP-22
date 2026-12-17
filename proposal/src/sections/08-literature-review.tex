@@ -1,1 +1,261 @@
 \section{Literature Review and Related Work}
+
+Research relevant to an intelligent offline Amharic IME spans four themes:
+(1)~Latin-to-Ethiopic transliteration and mobile finite-state decoding,
+(2)~Amharic spelling correction and homophone orthography, (3)~statistical and
+neural word sequence prediction for Amharic, and (4)~existing mobile Amharic
+keyboards and typing evaluation methodologies.
+
+\subsection{Transliteration and Mobile Keyboard Decoding}
+
+Early ASCII-based Ethiopic encoding efforts, notably the System for Ethiopic
+Representation in ASCII (SERA)~\cite{sera1997}, defined deterministic one-to-one
+mapping rules covering letters, numerals, and punctuation. Because SERA was
+designed for lossless text interchange rather than fast touchscreen entry, it
+depends on case sensitivity (e.g., \texttt{Te} vs.\ \texttt{te}) and strict
+syntax that conflict with informal mobile typing habits.
+
+Subsequent Amharic transliteration tools focused primarily on offline corpus
+normalization rather than interactive text entry.
+Tedla~\cite{tedla2015amliteamharictransliterationusing} developed
+\textit{amLite}, a dictionary-driven ASCII-to-Ethiopic converter designed to
+standardize legacy transliterated linguistic data, reporting 97.7\%--99.7\%
+conversion accuracy across three small random samples. Addressing noisier social
+media text, Belay et al.~\cite{destaw-etal-2022-question} built a preprocessing
+transliteration module alongside an 8k Ethiopic and 24k Latin-transliterated
+Amharic question dataset from Telegram, illustrating the scale of informal
+romanized Amharic online. Extending rule coverage further, Abebaw et
+al.~\cite{abebaw2023} introduced \textit{RBLatAm}, synthesizing rules from
+Microsoft, Google, SERA, and social-media double-consonant and double-vowel
+conventions; it reached 75.8\% accuracy on general words and 84.6\% on personal
+names. Across these Amharic studies, however, evaluation sets remain relatively
+small, and deterministic rules alone cannot resolve competing homophones or
+score unintended keystroke errors in real time.
+
+In the broader transliteration literature, recent work demonstrates how
+probabilistic decoding and sentential context address ambiguity under mobile
+constraints~\cite{jayakumar-etal-2026-scripts}. Hellsten et
+al.~\cite{hellsten-etal-2017-transliterated} showed that composing Weighted
+Finite-State Transducers (WFSTs) for many-to-many romanization with compact
+N-gram language models supports interactive mobile keyboard decoding within
+strict memory and latency budgets. More recently, Kirov et
+al.~\cite{10.1162/coli_a_00510} demonstrated on twelve South Asian languages
+that combining noisy-channel transliteration with monolingual target-script
+language models improves full-sentence conversion when large parallel
+romanization corpora are unavailable. Together, these findings support
+decoupling flexible input mapping from corpus-trained target language priors
+rather than relying on static one-to-one rules.
+
+\subsection{Amharic Spelling Correction and Homophone Orthography}
+
+Amharic spelling correction studies follow three main directions: phonetic or
+edit-distance matching, corpus-driven statistical noise modeling, and
+morphological or neural approaches. Mekonnen~\cite{10.1145/2457276.2457281}
+combined an Amharic Metaphone encoding with edit distance against a compiled
+dictionary for tolerant information retrieval, generating 81.7\% valid
+suggestions. Expanding into multilingual dictionary lookup, Demilie and
+Salau~\cite{Demilie2022} built an integrated misspelling detector and corrector
+across six Ethiopian languages, including Amharic, though pure dictionary lookup
+struggles with unseen inflections. Addressing resource scarcity more
+systematically, Gezmu et al.~\cite{gezmu-etal-2018-portable} formulated a
+portable corpus-driven noisy-channel spelling corrector that infers lexical and
+error statistics from raw text without heavy manual rules. Thesis work at
+Ethiopian universities has also examined morphology-based
+correction~\cite{shimelis2020amharic} and deep-learning spell
+checkers~\cite{maryamawit2022deep}, revealing a recurring trade-off: rich
+morphological analyzers or neural models improve coverage on inflected stems but
+add runtime complexity that is harder to constrain on mobile hardware.
+
+A cross-cutting challenge in all Amharic lexical tools is the lack of enforced
+orthographic standardization across the four homophone families
+(\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+\geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}), documented historically by
+Cowley~\cite{cowley1967standardisation}. Many NLP pipelines respond by
+collapsing homophones to one canonical representative during preprocessing.
+However, Nigatu et al.~\cite{nigatu2025case} demonstrated empirically across
+Ge'ez-script machine translation experiments that destructive homophone
+normalization during training degrades cross-lingual transfer and erases valid
+orthographic distinctions, advocating post-inference intervention instead. For
+an IME, this evidence cautions against collapsing homophones in the training
+lexicon and instead supports ranking conventional spellings from cleaned corpora
+while preserving alternative candidates.
+
+\subsection{Word Prediction for Morphologically Rich Amharic}
+
+Because Amharic verbs and nouns take extensive prefixes, infixes, and suffixes,
+finite wordlists suffer from vocabulary sparsity, making contextual word
+prediction both valuable and challenging~\cite{tonja-etal-2023-natural}. Early
+Amharic word-sequence prediction theses~\cite{nuniyat2011amharic,
+tigist2014amharic} and subsequent statistical modeling by
+Kifle~\cite{kifle-2019-amharic} applied bigram and trigram models augmented with
+Part-of-Speech (POS) tags on a 680,000-word corpus (31 tag sets).
+Kifle~\cite{kifle-2019-amharic} reported 29\% Keystroke Savings (KSS) using a
+POS-interpolated bigram model, outperforming trigram models on a 100-phrase
+evaluation set due to data sparsity at higher N-gram orders.
+
+To capture longer-range dependencies, Endalie et
+al.~\cite{10.1371/journal.pone.0273156} trained a Bidirectional LSTM-GRU
+next-word predictor on 63,300 Amharic sentences, achieving 78.6\% next-word
+accuracy and outperforming standalone LSTM and GRU baselines. While neural
+sequence models capture richer context, they entail larger parameter footprints
+and higher per-keystroke inference costs than compact statistical N-grams.
+Moreover, existing Amharic word prediction studies evaluate standalone desktop
+scripts rather than integrating prediction into a real-time Android IME
+alongside phonetic transliteration and user-dictionary adaptation.
+
+\subsection{Existing Mobile Keyboards and Evaluation Practice}
+
+Commercial and community Android keyboards for Amharic illustrate a split
+between direct character entry and partial transliteration. As noted in the
+problem analysis, Gboard restricts Android Amharic input to direct Fidel entry,
+while Google Input Tools exists only as a web and Chrome extension. Fyn Geez
+offers responsive direct entry, handwriting, and basic completion, but lacks
+phonetic transliteration, next-word prediction, and Ge'ez numerals. Among
+phonetic Android keyboards, Hahu commits characters immediately under rigid
+ASCII rules without a candidate strip or prediction, whereas Desh supports
+deferred commit, flexible mapping, and word completion but omits several
+labialized forms, Ge'ez numerals, Ethiopic punctuation, next-word prediction,
+commit reversal, and consistent error tolerance (e.g., failing to suggest
+\geez{ሰላም} for \texttt{Salam}).
+
+Evaluation practices across prior studies also remain fragmented.
+Transliteration and spell-checking papers report word accuracy~\cite{abebaw2023,
+tedla2015amliteamharictransliterationusing, 10.1145/2457276.2457281}, while
+prediction studies rely on KSS~\cite{kifle-2019-amharic} or held-out sequence
+accuracy~\cite{10.1371/journal.pone.0273156}. None evaluate an integrated
+Android Amharic IME with human participants measuring end-to-end typing speed
+(Words Per Minute), error rates, and usability across both phonetic and
+direct-entry baselines.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.9cm}P{2.0cm}P{2.4cm}P{2.0cm}P{2.6cm}P{2.7cm}@{}}
+  \caption{Comparison of Representative Academic Studies Related to Amharic Transliteration, Spelling Correction, and Word Prediction}
+  \label{tab:lit_studies} \\
+  \toprule
+  \textbf{Study} & \textbf{Problem} & \textbf{Method} & \textbf{Data} & \textbf{Metrics \& Results} & \textbf{Limitations} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{6}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{Study} & \textbf{Problem} & \textbf{Method} & \textbf{Data} & \textbf{Metrics \& Results} & \textbf{Limitations} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{6}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Abebaw et al.\ (2023)~\cite{abebaw2023} &
+  Social-media Latin-to-Amharic conversion &
+  Engineered rule set (double chars + SERA\slash Google\slash MS) &
+  Social media non-NE and person NE test sets &
+  Accuracy: 75.8\% (general), 84.6\% (names) &
+  Batch conversion only; no context ranking or typo tolerance \\
+  \addlinespace
+  Hellsten et al.\ (2017)~\cite{hellsten-etal-2017-transliterated} &
+  Mobile keyboard transliteration &
+  WFST mapping composed with N-gram LM &
+  Monolingual + paired keyboard data (South Asian) &
+  Low-latency on-device decoding accuracy &
+  Not tailored to Ethiopic abugida or Amharic homophones \\
+  \addlinespace
+  Gezmu et al.\ (2018)~\cite{gezmu-etal-2018-portable} &
+  Amharic spelling correction &
+  Corpus-driven noisy-channel model &
+  Amharic text corpus &
+  Automatic non-word correction evaluation &
+  Assumes Fidel input; not integrated with Latin IME \\
+  \addlinespace
+  Kifle (2019)~\cite{kifle-2019-amharic} &
+  Amharic word sequence prediction &
+  HMM\slash N-gram with POS tag interpolation &
+  680k POS-tagged words (31 tags); 100 test phrases &
+  29\% Keystroke Savings (bigram + POS) &
+  Small evaluation set; requires runtime POS tagger \\
+  \addlinespace
+  Endalie et al.\ (2022)~\cite{10.1371/journal.pone.0273156} &
+  Amharic next-word prediction &
+  BiLSTM-GRU neural network &
+  63,300 Amharic sentences &
+  78.6\% next-word accuracy &
+  Heavier compute\slash memory; no mobile keyboard deployment \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{2.0cm}P{2.0cm}P{2.2cm}P{2.5cm}P{2.4cm}P{2.5cm}@{}}
+  \caption{Feature Comparison of Existing Amharic Android Keyboards and the Proposed IME}
+  \label{tab:keyboard_comparison} \\
+  \toprule
+  \textbf{System} & \textbf{Input Mode} & \textbf{Commit \& Undo} & \textbf{Variation \& Error} & \textbf{Prediction} & \textbf{Numerals \& Punctuation} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{6}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{System} & \textbf{Input Mode} & \textbf{Commit \& Undo} & \textbf{Variation \& Error} & \textbf{Prediction} & \textbf{Numerals \& Punctuation} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{6}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Gboard (Android) &
+  Direct Fidel grid only &
+  Direct character entry &
+  N\slash A (no transliteration) &
+  Basic Fidel suggestions &
+  Standard Ethiopic punctuation; no Ge'ez converter \\
+  \addlinespace
+  Fyn Geez &
+  Direct grid + handwriting &
+  Direct character entry &
+  N\slash A (no transliteration) &
+  Word completion only &
+  Direct punctuation entry; no Ge'ez numerals \\
+  \addlinespace
+  Hahu Keyboard &
+  Phonetic Latin (rigid rules) &
+  Immediate commit; no undo &
+  None; single deterministic rule &
+  None &
+  No Ge'ez numerals or Ethiopic punctuation \\
+  \addlinespace
+  Desh Keyboard &
+  Phonetic Latin (incomplete labialized set) &
+  Deferred commit; no commit undo &
+  Flexible mapping; inconsistent error handling &
+  Word completion only; no next-word &
+  No Ge'ez numerals or Ethiopic punctuation \\
+  \addlinespace
+  Proposed IME &
+  34-row many-to-many QWERTY &
+  Deferred commit + single-session revert &
+  Variation rules + confidence-scored correction + homophones &
+  Prefix completion + N-gram next-word + user dict &
+  Whole-number Ge'ez converter + ordered punctuation lookup \\
+\end{longtable}
+\endgroup
+
+\subsection{Synthesis and Gap Statement}
+
+Taken together, the reviewed literature establishes three key findings that
+directly shape this project's design. First, WFST and noisy-channel statistical
+decoders provide low-latency, offline mobile transliteration without relying on
+rigid one-to-one ASCII schemas~\cite{hellsten-etal-2017-transliterated,
+10.1162/coli_a_00510}. Second, corpus-driven statistical priors and compact
+N-grams remain practical for mobile Amharic prediction and spelling correction
+under memory limits~\cite{gezmu-etal-2018-portable, kifle-2019-amharic}, whereas
+destructive homophone collapsing harms orthographic
+fidelity~\cite{nigatu2025case}. Third, current Android Amharic keyboards leave a
+clear gap: none combine full many-to-many transliteration, explicit separation
+of spelling variation from typing error, conventional homophone preservation,
+prefix completion and next-word prediction, Ge'ez numeral and punctuation
+conversion, and single-session commit reversal inside a unified, empirically
+benchmarked offline IME\@. By addressing these gaps, the proposed system
+directly serves mobile Amharic writers seeking fast, accurate, and
+privacy-preserving Ethiopic text entry.
