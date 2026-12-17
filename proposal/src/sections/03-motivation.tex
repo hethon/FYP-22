@@ -1,1 +1,43 @@
 \section{Motivation}
+
+The primary motivation for this project is to make typing in the native Ethiopic
+script on Android smartphones as fast, effortless, and dependable as typing in
+English. While millions of Ethiopians communicate daily via mobile messaging and
+social platforms, the friction of multi-layered Fidel grids and rigid or
+error-prone transliteration tools frequently pushes writers toward informal
+Latin-script Amharic~\cite{destaw-etal-2022-question, abebaw2023}. An input
+method that lets users type naturally on a familiar QWERTY layout, without
+memorizing arbitrary ASCII rules or sacrificing speed, can encourage broader
+everyday use of the Ethiopic script in personal, academic, and professional
+communication.
+
+Second, this work is motivated by the need to preserve Amharic orthographic
+conventions rather than eroding them for technical convenience. Native writers
+often struggle with the four historical homophone families
+(\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+\geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}), as well as inconsistent
+access to traditional Ethiopic punctuation and Ge'ez numerals on existing
+keyboards. Simply collapsing homophones to a single default glyph undermines
+established spelling norms and accelerates script-level
+homogenization~\cite{cowley1967standardisation, nigatu2025case}. Designing a
+statistical IME that resolves conventional homophones automatically, while still
+letting users choose variants and effortlessly enter Ge'ez numerals and
+punctuation, protects writing quality without adding cognitive load.
+
+Third, practical mobile constraints in Ethiopia motivate a fully offline,
+privacy-preserving statistical design. Cloud-based keyboards and large neural
+models introduce network dependency, recurring mobile data costs, latency
+spikes, and privacy concerns over transmitting personal keystrokes to external
+servers~\cite{tonja-etal-2023-natural}. By combining principled transliteration,
+error-tolerant decoding, and compact statistical language models directly on the
+device, the system can deliver instant feedback across everyday Android
+smartphones while keeping all user text strictly local.
+
+Finally, from a computer science perspective, building and rigorously
+benchmarking an Amharic IME offers meaningful research value. Distinguishing
+legitimate informal spelling variation (e.g., \texttt{bet} vs.\ \texttt{biet})
+from unintended typing mistakes (e.g., \texttt{salam} for \geez{ሰላም}), handling
+Amharic's rich morphology in word prediction~\cite{kifle-2019-amharic}, and
+evaluating speed and accuracy fairly across transliteration and direct-entry
+paradigms address open engineering and linguistic challenges in low-resource
+mobile text entry.
