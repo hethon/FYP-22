@@ -1,1 +1,69 @@
 \section{Expected Deliverables}
+
+In accordance with the two-semester capstone structure, the project will produce
+academic documentation, working software artifacts, lexical assets, and
+reproducible evaluation evidence across Final Year Project~I and Final Year
+Project~II (summarized in Table~\ref{tab:deliverables}).
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{4.0cm}P{1.6cm}P{1.5cm}P{6.5cm}@{}}
+  \caption{Summary of Expected Project Deliverables}
+  \label{tab:deliverables} \\
+  \toprule
+  \textbf{Deliverable} & \textbf{Course} & \textbf{Owner} & \textbf{Description and Verification Evidence} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{Deliverable} & \textbf{Course} & \textbf{Owner} & \textbf{Description and Verification Evidence} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{Project Proposal \& Ethical Screening} &
+  FYP~I & All &
+  Approved proposal document, risk register, and completed ethical screening
+  checklist. \\
+  \addlinespace
+  \textbf{FYP~I Document \& Design Baseline} &
+  FYP~I & All &
+  Chapters~1--4 covering extended literature review, frozen requirements
+  baseline, architecture and UML models, test plan, initial traceability
+  matrix, defense slides, and weekly logbook. \\
+  \addlinespace
+  \textbf{Corpus Pipeline \& Lexical Assets} &
+  FYP~I\slash II & WP4 &
+  Reproducible Python\slash Kotlin scripts for corpus cleaning and homophone
+  auditing, license documentation, and compressed on-device trie and N-gram
+  tables. \\
+  \addlinespace
+  \textbf{Core Kotlin NLP Library} &
+  FYP~II & WP2, WP3 &
+  Platform-independent JVM modules for 34-row many-to-many transliteration,
+  variation\slash error decoding, homophone ranking, word completion, and
+  N-gram prediction, verified via JUnit test suites. \\
+  \addlinespace
+  \textbf{Android IME \& Companion App} &
+  FYP~II & WP1 &
+  Installable APK and full Git source repository containing the
+  \texttt{InputMethodService}, QWERTY keyboard, numeral\slash punctuation
+  converters, utilities, single-session revert, and companion onboarding app. \\
+  \addlinespace
+  \textbf{Evaluation \& Benchmark Package} &
+  FYP~II & WP4 &
+  Automated ablation and baseline benchmark scripts, device latency\slash
+  memory profiling logs, anonymized held-out test sets, and anonymized
+  user-study measurements (WPM, error rate, SUS). \\
+  \addlinespace
+  \textbf{FYP~II Final Report \& Package} &
+  FYP~II & All &
+  Complete Chapters~1--7 with test evidence, objective-to-evidence
+  traceability matrix, installation and user guides, contribution statements,
+  AI-use disclosure, and final presentation slides. \\
+\end{longtable}
+\endgroup
