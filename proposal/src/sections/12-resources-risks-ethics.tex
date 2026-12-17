@@ -1,1 +1,130 @@
-\section{Resources, Risks and Ethical Considerations}
+\section{Resources, Risks, and Ethical Considerations}
+
+\subsection{Resource Requirements and Feasibility}
+
+The project relies exclusively on member-owned consumer hardware, open-source
+software tools, and publicly available Amharic language resources, requiring no
+paid cloud infrastructure or external funding beyond standard departmental
+facilities:
+
+\begin{itemize}
+  \item \textbf{Hardware:} Group members' personal laptops for Kotlin, Android
+        Studio, and Python development, plus at least two representative
+        mid-range Android smartphones (running Android~8.0\slash API~26 or
+        higher) owned by group members for on-device profiling and user trials.
+  \item \textbf{Software and Tooling:} Open-source development tools including
+        Android Studio, Kotlin, Android SDK, Python~3, JUnit~5, Git\slash
+        GitHub, and Tectonic\slash\LaTeX{} for documentation.
+  \item \textbf{Data and Compute:} Cleaned published Amharic text corpora and
+        open lexical resources (supplemented where necessary by canonical
+        published wordlists for homophone auditing). Corpus preprocessing and
+        N-gram extraction run locally on standard laptop CPUs without GPU
+        compute.
+  \item \textbf{Budget:} Zero software licensing or server expenditure; any
+        minor costs for printing and binding final submission copies, if
+        requested by the Department, will be covered by the group.
+\end{itemize}
+
+\subsection{Risk Management}
+
+In accordance with the project risk register (Appendix~H of the departmental
+guideline), Table~\ref{tab:risk_register} identifies primary technical, data,
+schedule, and privacy risks alongside concrete mitigations and fallbacks. The
+register will be reviewed monthly with the project advisor.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}P{0.8cm}P{2.6cm}P{1cm}P{1cm}P{5.6cm}P{1.2cm}P{1.1cm}@{}}
+  \caption{Preliminary Project Risk Register}
+  \label{tab:risk_register} \\
+  \toprule
+  \textbf{ID} & \textbf{Risk} & \textbf{Prob.} & \textbf{Imp.} & \textbf{Mitigation and Fallback} & \textbf{Owner} & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{7}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{ID} & \textbf{Risk} & \textbf{Prob.} & \textbf{Imp.} & \textbf{Mitigation and Fallback} & \textbf{Owner} & \textbf{Status} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{7}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{R1} &
+  Data unavailable or homophone-inconsistent corpora &
+  M & H &
+  Prioritize pre-cleaned published corpora; fallback to auditing homophones
+  with a canonical reference wordlist and adjusting N-gram thresholds. &
+  WP4 & Open \\
+  \addlinespace
+  \textbf{R2} &
+  Technology failure (\texttt{InputConnection} quirks or latency\slash memory overrun) &
+  M & H &
+  Decouple NLP modules for early JVM benchmarking; enforce buffer-verification
+  guards on commit reversal and fallback to immediate Backspace undo only if
+  host apps desync. &
+  WP1, WP2 & Open \\
+  \addlinespace
+  \textbf{R3} &
+  Scope expansion across features and UI utilities &
+  M & M &
+  Deliver incrementally via four milestones; prioritize core transliteration,
+  numerals\slash punctuation, and prediction before secondary utilities (emoji,
+  clipboard). &
+  All & Open \\
+  \addlinespace
+  \textbf{R4} &
+  Schedule delay from Android\slash Kotlin learning curve &
+  M & M &
+  Start Android IME shell early using stub interfaces; conduct parallel JVM
+  development of NLP modules and review weekly logbook progress. &
+  WP1 & Open \\
+  \addlinespace
+  \textbf{R5} &
+  Security or privacy exposure of typed text\slash clipboard &
+  L & H &
+  Declare zero network permissions in the Android manifest; keep dictionary and
+  in-session clipboard strictly local and exclude sensitive fields (e.g.,
+  password inputs). &
+  WP1 & Open \\
+  \addlinespace
+  \textbf{R6} &
+  Low user-study participation or baseline app updates &
+  L & M &
+  Recruit volunteer university participants early with clear consent protocols;
+  freeze exact tested APK versions of baseline keyboards prior to evaluation. &
+  WP4 & Open \\
+\end{longtable}
+\endgroup
+
+\subsection{Ethical Considerations}
+
+The project raises three ethical and legal considerations addressed in the
+attached Ethical Screening Checklist:
+
+\begin{enumerate}
+  \item \textbf{Human-Participant Typing Study:} Comparative user evaluation
+        (SO6) involves adult volunteer native Amharic speakers completing
+        standardized transcription tasks and usability questionnaires. No
+        minors, vulnerable groups, or sensitive personal records are involved.
+        Written approval from the advisor and the Final Year Project Committee
+        will be secured before trials begin, and participants will provide
+        informed consent with anonymized session IDs and the right to withdraw
+        at any time.
+  \item \textbf{User Privacy and Data Protection:} Because an IME observes all
+        user keystrokes, privacy by design is mandatory. The application will
+        require no internet permission, transmit no user text to external
+        servers or external AI services, suppress prediction and clipboard
+        capture on password or sensitive input types, and store user-dictionary
+        entries locally on the device.
+  \item \textbf{Dataset Licensing, Linguistic Fairness, and AI Disclosure:} All
+        external text corpora, third-party libraries, and fonts (such as
+        Abyssinica SIL) will be documented and used strictly within their
+        respective licenses and terms of use. Script normalization choices and
+        regional dialect coverage (specifically \geez{ኸ}-row variants alongside
+        standard Amharic) will be explicitly documented. Any generative-AI tools
+        used during development or writing will be declared in accordance with
+        departmental policy.
+\end{enumerate}
