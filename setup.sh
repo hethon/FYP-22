@@ -49,7 +49,7 @@ declare -A TOOLS=(
 
     # formatter and linter
     [badness]="https://raw.githubusercontent.com/hethon/ingen/v0.4.1/examples/badness/installers/installer.sh"
-    [badness,version]="0.28.0"
+    [badness,version]="1.0.0"
 
     # changelog manager
     [knope]="https://raw.githubusercontent.com/hethon/ingen/v0.4.1/examples/knope/installers/installer.sh"
