@@ -1,1 +1,95 @@
 \section{Problem Statement and Gap}
+
+\subsection{Problem Statement}
+
+Although Android accounts for 94.71\% of mobile devices accessing the internet
+in Ethiopia~\cite{statcounter2026android}, native Amharic speakers, including
+everyday messaging users, students, journalists, and professionals, still lack
+an offline mobile Input Method Editor (IME) that matches the typing speed, fluid
+workflow, and predictive intelligence of modern Latin keyboards. Faced with slow
+navigation across dense Fidel grids or rigid, error-prone transliteration tools,
+many users abandon the Ethiopic script in favor of informal Latin-script Amharic
+on social media and messaging platforms~\cite{destaw-etal-2022-question,
+abebaw2023}.
+
+Preliminary hands-on evaluation of widely used Amharic keyboards and reference
+input tools reveals consistent functional and linguistic shortcomings across
+existing solutions:
+
+\begin{itemize}
+  \item \textbf{Gboard} provides only direct Ethiopic character entry on Android
+        and offers no Amharic phonetic transliteration; Google's transliteration
+        engine (\textit{Google Input Tools}) is restricted to a web and Chrome
+        extension environment rather than an offline Android IME.
+  \item \textbf{Desh Amharic Keyboard} supports deferred word commit, flexible
+        transliteration, and word completion, yet omits several labialized
+        Ethiopic forms (such as \geez{ኋ}, \geez{ቋ}, and \geez{ኟ}), lacks Ge'ez
+        numerals and Ethiopic punctuation, provides no next-word prediction, and
+        offers no mechanism to undo committed words. Moreover, its candidate
+        ranking produces inconsistent results: for example, typing
+        \texttt{Selam} returns \geez{ሰላም} first, whereas typing \texttt{Salam}
+        returns \geez{ሳላም} while omitting \geez{ሰላም} entirely from the candidate
+        list.
+  \item \textbf{Hahu Keyboard} commits characters immediately under rigid
+        transliteration rules with no candidate-selection bar, no spelling
+        correction, no word completion or next-word prediction, and no Ge'ez
+        numerals or Ethiopic punctuation. Switching between Amharic
+        transliteration and direct English text is also cumbersome, requiring
+        users to cycle through multiple intermediate layouts.
+  \item \textbf{Fyn Geez} offers a responsive interface, handwriting support,
+        direct punctuation entry, and basic word completion, but relies solely
+        on direct character entry without phonetic transliteration, next-word
+        prediction, or Ge'ez numeral conversion.
+\end{itemize}
+
+Beyond interface limitations, existing Amharic IMEs fall short on four
+interconnected linguistic and technical problems:
+
+\begin{enumerate}
+  \item \textbf{Conflating Transliteration Variation with Spelling Errors:}
+        Formal transliteration standards such as SERA depend on case sensitivity
+        (e.g., \texttt{Te} vs.\ \texttt{te}) and strict one-to-one rules that
+        introduce Shift-key friction on mobile touchscreens. Conversely,
+        informal typists naturally produce multiple legitimate Latin spellings
+        for the same word, such as \texttt{bet} and \texttt{biet} for \geez{ቤት},
+        while also making unintended typing errors, such as \texttt{salam}
+        instead of \texttt{selam} for \geez{ሰላም} or \texttt{anesegnalehu} for
+        \geez{አመሰግናለሁ}. Current keyboards fail to model legitimate orthographic
+        variation separately from confidence-scored error correction.
+  \item \textbf{Homophone Ambiguity and Orthographic Erosion:} Amharic retains
+        four major historical homophone families
+        (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+        \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}) whose conventional
+        word-level spelling lacks formal standardization and varies widely
+        online~\cite{cowley1967standardisation}. Collapsing each homophone group
+        to a single default character degrades conventional Amharic orthography
+        and contributes to technology-facilitated orthographic
+        loss~\cite{nigatu2025case}, while unassisted input forces users to
+        manually hunt for rare characters.
+  \item \textbf{High Keystroke Cost and Missing Context Prediction:} Without
+        integrated prefix-based word completion and context-aware next-word
+        prediction, users must type every syllable of long, morphologically rich
+        Amharic words manually.
+  \item \textbf{Workflow Interruptions in Mixed and Numeric Text:} Immediate
+        character commit prevents post-word candidate disambiguation; lack of
+        single-click verbatim escape or layout toggling disrupts mixed
+        Amharic--English messaging; absence of whole-number Ge'ez numeral and
+        Ethiopic punctuation conversion forces manual symbol hunting; and lack
+        of commit undo forces tedious character-by-character deletion when a
+        wrong candidate is committed.
+\end{enumerate}
+
+\subsection{Research and Technical Gap}
+
+No existing offline Android IME simultaneously integrates a clean QWERTY
+deferred-commit workflow with (i) a principled many-to-many transliteration
+model that distinguishes legitimate spelling variation from typing errors, (ii)
+corpus-informed conventional homophone resolution that preserves orthographic
+distinctions, (iii) integrated word completion and statistical next-word
+prediction, (iv) unified Ge'ez numeral and Ethiopic punctuation conversion, and
+(v) fast bilingual escapes and single-session commit reversal. Furthermore,
+existing Amharic keyboards lack reproducible empirical evaluation comparing
+phonetic transliteration and direct-entry paradigms on realistic typing speed
+(words per minute), error rate, and candidate accuracy. This project addresses
+that gap through an integrated, offline, statistically driven Android IME
+designed and evaluated specifically for Amharic typing speed and accuracy.
