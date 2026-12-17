@@ -1,1 +1,161 @@
 \section{Preliminary Requirements}
+
+In accordance with the project's incremental design, the preliminary
+requirements below establish testable system capabilities and measurable quality
+targets. These will be refined into a frozen requirements baseline during Final
+Year Project~I prior to detailed system design.
+
+\subsection{Functional Requirements}
+
+Table~\ref{tab:func_reqs} lists the preliminary functional requirements, their
+implementation priority, and the specific objectives they satisfy.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.2cm}P{1.3cm}P{1.1cm}P{10.0cm}@{}}
+  \caption{Preliminary Functional Requirements}
+  \label{tab:func_reqs} \\
+  \toprule
+  \textbf{ID} & \textbf{Priority} & \textbf{Obj.} & \textbf{Requirement Statement} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{ID} & \textbf{Priority} & \textbf{Obj.} & \textbf{Requirement Statement} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{FR-01} & High & SO4 &
+  The IME shall render a clean QWERTY Latin keyboard layout without Ethiopic
+  keycap legends and keep Latin composing text inline in the target field until
+  the user commits via Space or suggestion selection. \\
+  \addlinespace
+  \textbf{FR-02} & High & SO2 &
+  The decoder shall convert inline Latin input using the 34-row many-to-many
+  transliteration schema, placing the highest-scoring active Ethiopic candidate
+  first in the suggestion strip and retaining the verbatim Latin input as the
+  final candidate. \\
+  \addlinespace
+  \textbf{FR-03} & High & SO2 &
+  The decoder shall treat legitimate schema variants (e.g., \texttt{bet} and
+  \texttt{biet} for \geez{ቤት}) without error penalty while identifying and
+  ranking corrections for unintended typing errors (e.g., \texttt{salam} for
+  \geez{ሰላም}) using confidence-scored priors. \\
+  \addlinespace
+  \textbf{FR-04} & High & SO1, SO2 &
+  The system shall resolve conventional spellings across the four Amharic
+  homophone families (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ},
+  \geez{ሰ}\slash\geez{ሠ}, \geez{ጸ}\slash\geez{ፀ}, and
+  \geez{አ}\slash\geez{ዐ}) using corpus-informed rankings, keep alternative
+  homophones selectable, and provide common-homophone fallback for
+  out-of-vocabulary words. \\
+  \addlinespace
+  \textbf{FR-05} & High & SO3 &
+  The prediction module shall display prefix-based word completions after the
+  active word candidate during typing and present context-aware next-word
+  predictions immediately after a word is committed with Space. \\
+  \addlinespace
+  \textbf{FR-06} & Medium & SO3 &
+  The IME shall record newly accepted out-of-vocabulary words and user
+  candidate selections in a local user dictionary to personalize future
+  rankings. \\
+  \addlinespace
+  \textbf{FR-07} & High & SO4 &
+  The IME shall convert whole-number Arabic digit sequences into Ge'ez numerals
+  incrementally (retaining \texttt{0} for zero) and map English punctuation
+  keys to ordered Ethiopic punctuation candidates within the same suggestion
+  workflow. \\
+  \addlinespace
+  \textbf{FR-08} & High & SO4 &
+  The main keyboard view shall include a persistent transliteration toggle key
+  allowing users to switch temporarily to direct English entry and back in a
+  single tap. \\
+  \addlinespace
+  \textbf{FR-09} & Medium & SO4 &
+  Within an unmodified active editing session, the IME shall allow users to
+  revert non-verbatim committed words, Ge'ez numerals, and Ethiopic punctuation
+  back to raw Latin input via immediate Backspace or cursor re-entry into the
+  tracked span. \\
+  \addlinespace
+  \textbf{FR-10} & Medium & SO4 &
+  The keyboard shall provide standard input utilities including an emoji picker
+  panel and an in-session clipboard history list. \\
+  \addlinespace
+  \textbf{FR-11} & Medium & SO4 &
+  The companion Android application shall provide an IME setup and permission
+  wizard, theme selection, an interactive transliteration reference guide, and
+  a local practice input box. \\
+  \addlinespace
+  \textbf{FR-12} & High & SO1, SO5 &
+  The corpus pipeline shall normalize homophone inconsistencies in source
+  datasets against a canonical reference wordlist and export compressed lexical
+  and N-gram assets for on-device loading. \\
+\end{longtable}
+\endgroup
+
+\subsection{Non-Functional Requirements}
+
+Table~\ref{tab:nfr_reqs} defines the measurable quality attributes governing
+performance, offline privacy, compatibility, reliability, and maintainability.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.3cm}P{2.1cm}P{1.1cm}P{9.1cm}@{}}
+  \caption{Preliminary Non-Functional Requirements}
+  \label{tab:nfr_reqs} \\
+  \toprule
+  \textbf{ID} & \textbf{Attribute} & \textbf{Obj.} & \textbf{Measurable Target} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{ID} & \textbf{Attribute} & \textbf{Obj.} & \textbf{Measurable Target} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{NFR-01} & Latency & SO2, SO3 &
+  Candidate generation and prediction updates shall complete within 20~ms at
+  the 95th percentile per keystroke on representative mid-range Android
+  hardware. \\
+  \addlinespace
+  \textbf{NFR-02} & Resource Footprint & SO1, SO5 &
+  Compiled APK and packaged lexical\slash N-gram assets shall not exceed 25~MB
+  on disk, and active IME heap usage shall remain below 64~MB during normal
+  typing. \\
+  \addlinespace
+  \textbf{NFR-03} & Offline Privacy & SO4 &
+  The application shall request zero internet or network permissions; 100\% of
+  transliteration, prediction, user-dictionary updates, and clipboard data
+  shall remain strictly on-device. \\
+  \addlinespace
+  \textbf{NFR-04} & Compatibility & SO4 &
+  The IME and companion app shall run on Android~8.0 (API level~26) and higher
+  and function reliably across standard text fields in messaging, browser, and
+  note-taking apps. \\
+  \addlinespace
+  \textbf{NFR-05} & Reliability & SO4 &
+  Before executing cursor-based commit reversal, session tracking shall verify
+  that buffer contents match the recorded span and abort reversal silently on
+  mismatch so host-application text is never corrupted. \\
+  \addlinespace
+  \textbf{NFR-06} & Usability & SO6 &
+  Participants in the controlled typing study shall achieve a mean System
+  Usability Scale (SUS) score of at least 70 while matching or exceeding
+  baseline keyboards in typing speed or accuracy. \\
+  \addlinespace
+  \textbf{NFR-07} & Maintainability & SO2, SO3, SO5 &
+  Transliteration decoding and word prediction modules shall have zero Android
+  framework dependencies so core algorithms can be compiled and unit-tested
+  independently on the JVM. \\
+\end{longtable}
+\endgroup
