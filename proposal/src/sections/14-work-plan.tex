@@ -1,1 +1,138 @@
 \section{Work Plan}
+
+\subsection{Team Roles and Work Package Ownership}
+
+In accordance with departmental guidelines, each group member holds primary
+technical responsibility for one major work package while collaborating across
+integration and documentation tasks. Table~\ref{tab:role_allocation} defines
+primary ownership across the four work packages.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{2.9cm}P{3.4cm}P{7.3cm}@{}}
+  \caption{Group Member Roles and Work Package Ownership}
+  \label{tab:role_allocation} \\
+  \toprule
+  \textbf{Member} & \textbf{Work Package} & \textbf{Primary Technical Responsibilities} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{Member} & \textbf{Work Package} & \textbf{Primary Technical Responsibilities} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{3}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \textbf{Kal Muluneh} &
+  WP1: Android App \& IME Shell &
+  \texttt{InputMethodService}, QWERTY keyboard UI, suggestion strip, Ge'ez
+  numeral converter, Ethiopic punctuation lookup, single-session revert,
+  utilities, and companion app. \\
+  \addlinespace
+  \textbf{Henok Tesfamikael} &
+  WP2: Intelligent Transliteration &
+  34-row many-to-many lattice\slash edit decoder, variation-vs.-error
+  scoring, corpus-prior homophone resolution, OOV common-homophone fallback,
+  and JVM unit tests. \\
+  \addlinespace
+  \textbf{Abraham Bosha} &
+  WP3: Word Prediction &
+  Prefix-based word completion trie, smoothed N-gram next-word prediction
+  models, local user-dictionary personalization, and prediction tuning. \\
+  \addlinespace
+  \textbf{Abdulaziz Jemal} &
+  WP4: Corpus Engineering, QA \& Evaluation &
+  Corpus acquisition, canonical homophone normalization, compressed mobile
+  asset packaging, automated accuracy\slash latency benchmarks, and comparative
+  user study. \\
+\end{longtable}
+\endgroup
+
+\subsection{Schedule, Dependencies, and Milestones}
+
+The project follows the departmental two-semester capstone sequence across Final
+Year Project~I (14~weeks) and Final Year Project~II (16~weeks).
+Table~\ref{tab:work_breakdown} details tasks, dependencies, responsible owners,
+and milestone gates, and Figure~\ref{fig:gantt_schedule} illustrates the
+timeline visually.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}P{0.8cm}P{3.9cm}P{1.9cm}P{1.3cm}P{1.4cm}P{4.3cm}@{}}
+  \caption{Two-Semester Work Breakdown, Dependencies, and Milestones}
+  \label{tab:work_breakdown} \\
+  \toprule
+  \textbf{ID} & \textbf{Phase / Task} & \textbf{Timeline} & \textbf{Deps.} & \textbf{Owner} & \textbf{Output / Gate} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{6}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{ID} & \textbf{Phase / Task} & \textbf{Timeline} & \textbf{Deps.} & \textbf{Owner} & \textbf{Output / Gate} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{6}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \multicolumn{6}{@{}l}{\textit{\textbf{Final Year Project I (Weeks 1--14)}}} \\
+  \midrule
+  \textbf{T1} & Orientation \& topic selection & FYP~I W1--2 & --- & All & Approved topic concept \\
+  \textbf{T2} & Proposal \& ethical screening & FYP~I W3--4 & T1 & All & Proposal approval gate \\
+  \textbf{T3} & Extended lit.\ review \& SRS & FYP~I W5--7 & T2 & All & Requirements baseline gate \\
+  \textbf{T4} & Architecture, UML \& UI design & FYP~I W8--13 & T3 & WP1--3 & Design review gate \\
+  \textbf{T5} & Corpus sourcing \& initial audit & FYP~I W8--13 & T3 & WP4 & Verified corpus \& asset spec \\
+  \textbf{T6} & FYP~I report \& defense & FYP~I W14 & T4, T5 & All & FYP~I defense gate \\
+  \midrule
+  \multicolumn{6}{@{}l}{\textit{\textbf{Final Year Project II (Weeks 1--16)}}} \\
+  \midrule
+  \textbf{T7} & Impl.\ I: IME stubs, core decoder \& assets & FYP~II W1--4 & T6 & All & Core prototype review \\
+  \textbf{T8} & Impl.\ II: error scoring, prediction, revert & FYP~II W5--6 & T7 & WP1--3 & Feature-complete NLP + IME \\
+  \textbf{T9} & Impl.\ III: utilities, companion app \& polish & FYP~II W7--8 & T8 & WP1 & Integrated prototype review \\
+  \textbf{T10} & Offline benchmarks \& user study & FYP~II W9--10 & T9 & WP4 & Evaluation review gate \\
+  \textbf{T11} & Final report draft & FYP~II W11--13 & T10 & All & Advisor approval gate \\
+  \textbf{T12} & FYP~II defense & FYP~II W14 & T11 & All & Final assessment gate \\
+  \textbf{T13} & Revisions \& final package & FYP~II W15--16 & T12 & All & Advisor verification gate \\
+\end{longtable}
+\endgroup
+
+\begin{figure}[htbp]
+  \centering
+  \begin{ganttchart}[
+    hgrid, vgrid, x unit=0.27cm, y unit title=0.5cm, y unit chart=0.45cm,
+    title label font=\scriptsize, bar label font=\scriptsize,
+    group label font=\scriptsize\bfseries,
+    milestone label font=\scriptsize\itshape, bar/.append style={fill=gray!45},
+    group/.append style={fill=black!75}, milestone/.append style={fill=black},
+  ]{1}{30}
+    \gantttitle{FYP I (Weeks 1--14)}{14}
+    \gantttitle{FYP II (Weeks 1--16)}{16} \\
+    \gantttitlelist{1,...,14}{1}
+    \gantttitlelist{1,...,16}{1} \\
+
+    \ganttgroup{FYP I: Research \& Design}{1}{14} \\
+    \ganttbar{T1: Topic Selection}{1}{2} \\
+    \ganttbar{T2: Proposal \& Ethics}{3}{4} \\
+    \ganttbar{T3: Lit.\ Review \& SRS}{5}{7} \\
+    \ganttbar{T4: Architecture \& Design}{8}{13} \\
+    \ganttbar{T5: Corpus Sourcing}{8}{13} \\
+    \ganttmilestone{T6: FYP I Defense}{14} \\
+
+    \ganttgroup{FYP II: Build \& Evaluate}{15}{30} \\
+    \ganttbar{T7: Impl.\ I (Core Prototype)}{15}{18} \\
+    \ganttbar{T8: Impl.\ II (Prediction/Revert)}{19}{20} \\
+    \ganttbar{T9: Impl.\ III (UI/Utilities)}{21}{22} \\
+    \ganttbar{T10: Benchmarks \& User Study}{23}{24} \\
+    \ganttbar{T11: Final Report Draft}{25}{27} \\
+    \ganttmilestone{T12: FYP II Defense}{28} \\
+    \ganttbar{T13: Revisions \& Submission}{29}{30}
+  \end{ganttchart}
+  \caption{Two-semester project schedule aligned with departmental FYP~I and
+    FYP~II milestones.}
+  \label{fig:gantt_schedule}
+\end{figure}
