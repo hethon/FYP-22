@@ -1,1 +1,91 @@
 \section{Scope and Limitations}
+
+\subsection{Project Scope}
+
+This project delivers an offline Amharic Input Method Editor (IME) and companion
+application for Android, paired with corpus-backed statistical NLP modules and
+an empirical evaluation. Specifically, the scope covers:
+
+\begin{itemize}
+  \item \textbf{Android IME and Companion Application:} A custom Kotlin
+        \texttt{InputMethod\allowbreak Service} implementing a standard QWERTY
+        Latin layout without Ethiopic legends on the keys, a dynamic suggestion
+        strip, an in-session clipboard history, an emoji panel, and a persistent
+        transliteration toggle for English passages. A companion app provides
+        setup and permission guidance, themes, an interactive transliteration
+        reference, and a practice text field.
+  \item \textbf{Deferred-Commit Transliteration and Error Correction:} Inline
+        Latin composition that converts on Space or candidate selection, backed
+        by a 34-row many-to-many Latin-to-Ethiopic schema that distinguishes
+        legitimate spelling variation (e.g., \texttt{bet} and \texttt{biet} for
+        \geez{ቤት}) from typing errors (e.g., \texttt{salam} when intending
+        \geez{ሰላም}). The verbatim Latin string is always retained as the final
+        candidate.
+  \item \textbf{Conventional Homophone Resolution and OOV Fallback:}
+        Corpus-informed ranking across Amharic's historical homophone groups
+        (\geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ}, \geez{ሰ}\slash\geez{ሠ},
+        \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}), with rule-based
+        common-homophone generation when an out-of-vocabulary word is typed.
+  \item \textbf{Statistical Word Prediction and Personalization:} Prefix-based
+        word completion during composition, smoothed N-gram next-word prediction
+        after word commit, and a local user dictionary that records newly
+        accepted words.
+  \item \textbf{Ge'ez Numerals and Ethiopic Punctuation:} Whole-number
+        conversion of Arabic digits into Ge'ez numerals (mapping \texttt{0} to
+        \texttt{0}, as Ge'ez has no zero glyph) and ordered Ethiopic punctuation
+        lookup within the same candidate-selection workflow.
+  \item \textbf{Single-Session Commit Reversal:} Reversion of committed Amharic
+        words, numerals, and punctuation back to raw Latin input via immediate
+        Backspace or cursor re-entry within an active, unmodified editing
+        session.
+  \item \textbf{Corpus Preparation and Evaluation:} Curation and homophone
+        normalization of existing published Amharic datasets, offline ablation
+        benchmarks across decoding and language-modeling variants, and a
+        controlled user evaluation comparing typing speed, error rate, and
+        usability against Desh, Hahu, and Fyn Geez.
+\end{itemize}
+
+\subsection{Out of Scope}
+
+To keep the project feasible within a two-semester undergraduate timeline, the
+following capabilities are explicitly excluded:
+
+\begin{itemize}
+  \item \textbf{Non-Keyboard Input Modalities:} Voice dictation and handwriting
+        (drawing) recognition.
+  \item \textbf{Direct Fidel Grid Layouts:} Multi-tap consonant-and-vowel matrix
+        layouts on the virtual keyboard.
+  \item \textbf{Other Platforms and Cloud Services:} iOS or desktop IME clients,
+        cloud account synchronization, and server-side inference.
+  \item \textbf{Neural Sequence Models:} On-device or server-hosted deep neural
+        language models and large transformers, excluded in favor of compact
+        statistical and algorithmic methods.
+  \item \textbf{Non-Amharic Ethiopic Languages:} Dedicated vocabularies and
+        orthographic rules for Tigrinya, Blin, or classical Ge'ez texts.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{enumerate}
+  \item \textbf{Session Boundary on Commit Reversal:} Because Android does not
+        attach IME metadata to committed text in external applications,
+        revert-to-verbatim relies on an in-memory session log spanning a single
+        input session (\texttt{onStartInput} to \texttt{onFinishInput}). Text
+        entered in prior sessions, pasted from elsewhere, or modified externally
+        by a host application (such as WebViews or chat apps applying formatting
+        or link spans) cannot be reliably reversed; verification checks disable
+        reversal whenever text offsets diverge.
+  \item \textbf{Dependence on Corpus Coverage and Orthographic Quality:}
+        Homophone selection and prediction accuracy depend on the domain
+        coverage and spelling consistency of existing published Amharic corpora.
+        Rare proper nouns, slang, and unattested neologisms rely on
+        common-homophone fallback until added to the local user dictionary.
+  \item \textbf{Morphological Sparsity:} Amharic's rich inflectional and
+        derivational morphology creates a large surface vocabulary, which limits
+        N-gram coverage for infrequent word forms within fixed on-device storage
+        constraints.
+  \item \textbf{Evaluation Sample and Hardware Constraints:} User-study results
+        will reflect a manageable sample of volunteer Android users typing
+        standardized prompts rather than long-term longitudinal usage, and
+        performance profiling targets representative mid-range Android devices.
+\end{enumerate}
