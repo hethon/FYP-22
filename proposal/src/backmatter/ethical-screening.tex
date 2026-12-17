@@ -1,1 +1,98 @@
-% Ethical screening checklist (Appendix M)
+\clearpage
+
+\section{Ethical Screening Checklist}
+
+Completed in accordance with Appendix~M of the Final Year Project Guideline.
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|P{5.2cm}|P{1.4cm}|P{7.0cm}|}
+  \hline
+  \textbf{Question} & \textbf{Yes / No} & \textbf{Safeguards and notes} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Question} & \textbf{Yes / No} & \textbf{Safeguards and notes} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \hline
+  \endlastfoot
+  Does the project involve human participants (surveys, interviews, user tests)? &
+  Yes &
+  Comparative user evaluation (SO6) involves adult volunteer native Amharic
+  speakers completing standardized typing tasks and SUS usability
+  questionnaires. Written informed consent will be obtained, participation is
+  voluntary with the right to withdraw at any time, responses will be
+  anonymized using numeric participant IDs, and written advisor and Committee
+  approval will be secured prior to trials (Section~15.4). \\
+  \hline
+  Does it collect or process identifiable personal data? &
+  No &
+  User-study metrics and SUS responses are anonymized; the IME operates
+  offline on-device without transmitting keystrokes or collecting personal
+  identifiers. \\
+  \hline
+  Does it use health, biometric, financial or education records? &
+  No &
+  No sensitive personal records are accessed or processed. \\
+  \hline
+  Does it involve minors or other vulnerable people? &
+  No &
+  Only consenting adults (18 years and older) will be recruited for user
+  trials. \\
+  \hline
+  Does it use confidential data from a sponsor? &
+  No &
+  No external sponsor or confidential dataset is used. \\
+  \hline
+  Does it collect data from websites or third-party platforms? &
+  Yes &
+  Published corpora and canonical Amharic reference wordlists will be sourced
+  strictly from openly licensed datasets and public resources in compliance
+  with terms of use, copyright, and licensing requirements. \\
+  \hline
+  Does it involve security testing or offensive techniques? &
+  No &
+  Only standard software functional, latency, and privacy-permission checks are
+  performed. \\
+  \hline
+  Does it involve hardware with a safety risk? &
+  No &
+  Development and testing use standard laptops and consumer Android phones. \\
+  \hline
+  Will project data be sent to an external AI service? &
+  No &
+  All transliteration decoding, prediction, and evaluation processing runs
+  locally offline; no user-study or personal data is sent to external AI
+  services. \\
+  \hline
+  Could the system cause harm or unfair treatment if it fails or is biased? &
+  Yes &
+  Misranking homophones or neglecting regional \geez{ኸ}-row variants could
+  bias orthographic output; mitigated by keeping alternative homophones
+  selectable, supporting \geez{ኸ} variants in the 34-row schema, retaining
+  verbatim Latin input as an escape, and suppressing prediction and clipboard
+  capture on password or sensitive fields. \\
+\end{longtable}
+\endgroup
+
+\vspace{1em}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{2.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|P{2.8cm}|P{4.8cm}|P{3.5cm}|P{2.3cm}|}
+  \hline
+  \textbf{Decision by} & \textbf{Outcome} & \textbf{Signature} & \textbf{Date} \\
+  \hline
+  Advisor              &                  &                    &               \\
+  \hline
+  Committee            &                  &                    &               \\
+  \hline
+\end{tabular}
+\endgroup
