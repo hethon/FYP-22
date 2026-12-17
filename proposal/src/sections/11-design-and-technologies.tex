@@ -1,1 +1,151 @@
 \section{Proposed Design and Technologies}
+
+\subsection{Modular System Architecture}
+
+To support incremental development and independent testing across the four work
+packages, the system separates Android framework code from platform-independent
+statistical NLP modules and offline corpus tooling:
+
+\begin{enumerate}
+  \item \textbf{Android IME and Companion App (WP1):} Built around a custom
+        Kotlin \texttt{InputMethodService}, this layer renders a QWERTY virtual
+        keyboard without Ethiopic key legends, a scrollable suggestion strip, an
+        emoji panel, and an in-session clipboard history view. An
+        \texttt{InputSessionController} manages inline Latin composing text,
+        deferred commits on Space or candidate tap, the persistent
+        transliteration toggle, Ge'ez numeral conversion, Ethiopic punctuation
+        lookup, and an in-memory span log tracking
+        \texttt{(start, length, rawLatin, committedText, isVerbatim)} for
+        verified single-session commit reversal. A lightweight companion
+        application hosts the IME setup wizard, interactive transliteration
+        reference, theme settings, and a local practice box.
+  \item \textbf{Transliteration and Error-Tolerant Decoder (WP2):} Packaged in a
+        pure Kotlin\slash JVM module with zero Android dependencies, this
+        component implements the 34-row many-to-many schema via weighted lattice
+        or finite-state search. It scores zero-penalty schema variations
+        separately from edit-distance penalties for typing errors, applies
+        corpus priors to resolve conventional homophones, and falls back to
+        common-homophone generation for out-of-vocabulary inputs.
+  \item \textbf{Word Prediction and Personalization Engine (WP3):} Also
+        implemented in pure Kotlin\slash JVM, this module serves prefix-based
+        word completions from a frequency-weighted trie while typing and
+        smoothed N-gram next-word predictions after Space commit. Accepted
+        out-of-vocabulary words and user selections update a local user
+        dictionary to adjust future rankings.
+  \item \textbf{Offline Corpus Pipeline and Evaluation Suite (WP4):} Python and
+        Kotlin command-line tools clean published Amharic corpora, audit
+        homophones against a canonical reference wordlist, and serialize pruned
+        trie and N-gram tables into compact binary assets bundled inside the
+        APK\@. Automated JVM and Android benchmark harnesses evaluate accuracy,
+        Keystroke Savings, memory usage, and latency.
+\end{enumerate}
+
+The Android IME communicates with the NLP modules exclusively through narrow
+\texttt{Transliterator} and \texttt{Predictor} interfaces, allowing the UI to
+run against dummy stubs during early development and enabling independent unit
+testing of decoding and prediction logic.
+
+\subsection{Transliteration, Numeral, and Punctuation Design}
+
+Unlike strict one-to-one ASCII schemes such as SERA~\cite{sera1997}, the
+proposed transliteration model uses an all-lowercase many-to-many schema
+covering all 34 Amharic Fidel consonant rows across seven vowel orders and
+standard labialized 8th-order forms. Its design rests on five rules: (1)~no
+Shift-key friction for ejectives; (2)~spoken-phonology alignment for laryngeal
+and glottal rows (while retaining \texttt{h\slash kh\slash k} variants for
+\geez{ኸ}); (3)~7-to-5 vowel compression with optional \texttt{-ie} to
+disambiguate the 5th order; (4)~optional \texttt{(-i)} epenthesis on 6th-order
+consonants; and (5)~\texttt{-ua\slash -wa} alternation for 8th-order forms.
+Table~\ref{tab:schema_sample} illustrates four representative rows; the full
+34-row specification and linguistic rationale appear in
+Appendix~\ref{app:transliteration_schema}
+(Table~\ref{tab:transliteration_mapping_table}).
+
+\begingroup
+\providecommand{\ipa}[1]{#1}
+\newcommand{\cell}[2]{\shortstack{\rule{0pt}{10pt}{\geez{#1}} \\
+    {\tiny\texttt{#2}}}}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{1.6pt}
+\footnotesize
+
+\begin{longtable}{|c|c|c|c|c|c|c|c|c|}
+  \caption{Representative Sample Rows from the 34-Row Many-to-Many Transliteration Schema}
+  \label{tab:schema_sample} \\
+  \hline
+  \textbf{\#} & \textbf{1st (\ipa{ə})} & \textbf{2nd (\ipa{u})} & \textbf{3rd (\ipa{i})} & \textbf{4th (\ipa{a})} & \textbf{5th (\ipa{e})} & \textbf{6th (\ipa{ɨ}/$\emptyset$)} & \textbf{7th (\ipa{o})} & \textbf{8th (\ipa{ʷa})} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{\#} & \textbf{1st (\ipa{ə})} & \textbf{2nd (\ipa{u})} & \textbf{3rd (\ipa{i})} & \textbf{4th (\ipa{a})} & \textbf{5th (\ipa{e})} & \textbf{6th (\ipa{ɨ}/$\emptyset$)} & \textbf{7th (\ipa{o})} & \textbf{8th (\ipa{ʷa})} \\
+  \hline
+  \endhead
+  \hline
+  \endlastfoot
+  1  & \cell{ሀ}{ha} & \cell{ሁ}{hu} & \cell{ሂ}{hi} & \cell{ሃ}{ha} & \cell{ሄ}{h+e/ie} & \cell{ህ}{h(-i)} & \cell{ሆ}{ho} & \\ \hline
+  7  & \cell{ሰ}{se} & \cell{ሱ}{su} & \cell{ሲ}{si} & \cell{ሳ}{sa} & \cell{ሴ}{s+e/ie} & \cell{ስ}{s(-i)} & \cell{ሶ}{so} & \cell{ሷ}{s+ua/wa} \\ \hline
+  16 & \cell{ኘ}{ny/gn/n+e} & \cell{ኙ}{ny/gn/n+u} & \cell{ኚ}{ny/gn/n+i} & \cell{ኛ}{ny/gn/n+a} & \cell{ኜ}{ny/gn/n+e/ie} & \cell{ኝ}{ny/gn/n(-i)} & \cell{ኞ}{ny/gn/n+o} & \cell{ኟ}{ny/gn/n+ua/wa} \\ \hline
+  17 & \cell{አ}{a} & \cell{ኡ}{u} & \cell{ኢ}{i/e} & \cell{ኣ}{a} & \cell{ኤ}{e/ie} & \cell{እ}{e/i} & \cell{ኦ}{o} & \cell{ኧ}{e} \\ \hline
+\end{longtable}
+\endgroup
+
+Numeric and punctuation inputs follow the same deferred-commit strip:
+whole-number Arabic digit sequences are converted incrementally into Ge'ez
+numerals (e.g., \texttt{1} $\rightarrow$ \geez{፩}, \texttt{10} $\rightarrow$
+\geez{፲}, \texttt{102} $\rightarrow$ \geez{፻፪}, \texttt{1020} $\rightarrow$
+\geez{፲፻፳}, with \texttt{0} preserved as \texttt{0}), while English punctuation
+keys map via a deterministic lookup table to ordered candidates (\texttt{?}
+$\rightarrow$ \texttt{?}, \geez{፧}; \texttt{,} $\rightarrow$ \geez{፣}, \geez{፡};
+\texttt{.} $\rightarrow$ \geez{።}; \texttt{;} $\rightarrow$ \geez{፤}; \texttt{:}
+$\rightarrow$ \geez{፦}, \geez{፥}), with verbatim ASCII always retained last.
+
+\subsection{Proposed Technology Stack}
+
+In line with departmental guidance preferring open-source tools, the project
+uses standard Android and JVM tooling summarized in Table~\ref{tab:tech_stack}.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{3.4cm}p{4.1cm}p{6.1cm}@{}}
+  \caption{Proposed Software Tools and Implementation Technologies}
+  \label{tab:tech_stack} \\
+  \toprule
+  \textbf{Layer / Component} & \textbf{Technology} & \textbf{Purpose} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{@{}l}{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+  \toprule
+  \textbf{Layer / Component} & \textbf{Technology} & \textbf{Purpose} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{3}{r@{}}{\textit{Continued on next page}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Android IME \& UI &
+  Kotlin, Android SDK (API~26+), \texttt{InputMethodService} &
+  Custom QWERTY keyboard, suggestion strip, converters, session revert, and companion app \\
+  \addlinespace
+  Local Persistence &
+  Android SQLite\slash Room &
+  Offline storage for user dictionary entries, settings, and in-session clipboard history \\
+  \addlinespace
+  NLP Core Modules &
+  Pure Kotlin (JVM), custom trie\slash lattice data structures &
+  Zero-dependency transliteration decoder, error corrector, and N-gram word predictor \\
+  \addlinespace
+  Corpus \& Asset Tooling &
+  Python~3 &
+  Text cleaning, homophone auditing, N-gram counting, and compact binary asset generation \\
+  \addlinespace
+  Testing \& Benchmarking &
+  JUnit~5, Android Instrumentation, Jetpack Macrobenchmark &
+  Unit tests, ablation accuracy suites, and on-device latency\slash memory profiling \\
+  \addlinespace
+  Collaboration &
+  Git, GitHub, Android Studio &
+  Version control, pull-request review, and reproducible Gradle builds \\
+\end{longtable}
+\endgroup

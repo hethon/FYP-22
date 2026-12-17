@@ -35,7 +35,14 @@
   \printbibliography[heading=bibintoc,title=References]
 \end{singlespace}
 
-\input{backmatter/approval}
-\input{backmatter/ethical-screening}
+\clearpage
+\begin{appendices}
+  \titleformat{\section}{\fontsize{13}{15}\selectfont\bfseries}{Appendix~\thesection}{1em}{}
+  \renewcommand{\sectionmark}[1]{\markright{Appendix~\thesection\ #1}}
+
+  \input{backmatter/transliteration-schema}
+  \input{backmatter/approval}
+  \input{backmatter/ethical-screening}
+\end{appendices}
 
 \end{document}
