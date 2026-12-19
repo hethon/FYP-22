@@ -24,8 +24,8 @@
 ]
 % AbyssinicaSIL has no bold weight, so bold is synthesized
 \newfontfamily\ethiopicfont[
-  Path = fonts/AbyssinicaSIL-2.300/, AutoFakeBold = 1.5, Script = Ethiopic,
-  Scale = 1.18
+  Path = ../../common/fonts/AbyssinicaSIL-2.300/, AutoFakeBold = 1.5,
+  Script = Ethiopic, Scale = 1.18
 ]{AbyssinicaSIL-Regular.ttf}
 \newcommand{\geez}[1]{{\ethiopicfont #1}}
 
@@ -56,7 +56,7 @@
 \usepackage{etoolbox}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\graphicspath{{images/}}
+\graphicspath{{../../common/images/}}
 \usepackage{caption}
 \captionsetup{
   font={small,singlespacing},
