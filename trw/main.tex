@@ -1,0 +1,563 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\bibname}{REFERENCES}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.8cm}
+\includegraphics[width=2.6cm]{figures/figure-000.png}
+
+\vspace{0.8cm}
+{\Large\bfseries ADDIS ABABA UNIVERSITY\par}
+\vspace{0.25cm}
+{\large College of Natural and Computational Sciences\par}
+\vspace{1.4cm}
+{\Large\bfseries Text Watermarking for AI-Generated Content:\par}
+\vspace{0.2cm}
+{\large\bfseries A Comparative Analysis of SynthID-Text and Alternative Approaches\par}
+\vspace{1.5cm}
+{\large Submitted by:\par}
+\vspace{0.3cm}
+Abdulaziz Jemal UGR/4218/15\\
+Abraham Bosha UGR/3721/15\\
+Henok Tesfamikael UGR/5062/15\\
+Kal Muluneh NSR/7795/15
+\vfill
+Advisor: Ato Mekonnen G.\\
+Department of Computer Science, Addis Ababa University\\
+Dec 2026
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+Large language models now produce text that is largely indistinguishable from human writing, which has started to create real problems for education, journalism, information integrity and platform trust. Text watermarking is a method that addresses this by embedding a statistical signal into generated output during decoding, so that a verifier holding the secret key can later test whether a passage likely came from a particular model.
+
+In this report, we compare three families of approaches: SynthID-Text, the red-green list method of Kirchenbauer et al., and a distribution-preserving Gumbel-max style scheme. We describe their mechanisms, detection statistics, detectability, output quality, robustness and computational overhead. The report finds that SynthID-Text offers a favourable balance between quality preservation and detectability, logit-biasing schemes are easier to analyse but introduce measurable distortion, and distribution-preserving schemes are strongest in principle but weaker against realistic editing. No scheme is robust to determined removal.
+
+\chapter*{ACRONYMS}
+\addcontentsline{toc}{chapter}{ACRONYMS}
+\begin{longtable}{>{\bfseries}p{2.2cm}p{11cm}}
+AI & Artificial Intelligence\\
+AUC & Area Under the (ROC) Curve\\
+BERT & Bidirectional Encoder Representations from Transformers\\
+C2PA & Coalition for Content Provenance and Authenticity\\
+DIPPER & Discourse-based Paraphraser (used in robustness studies)\\
+EU & European Union\\
+FPR & False Positive Rate\\
+GPT & Generative Pre-trained Transformer\\
+KGW & Kirchenbauer, Geiping, Wen et al. (red-green list watermark)\\
+LLM & Large Language Model\\
+NLP & Natural Language Processing\\
+ROC & Receiver Operating Characteristic\\
+SynthID & Synthetic Identification (Google DeepMind watermarking family)\\
+TPR & True Positive Rate\\
+\end{longtable}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction}
+\section{Context}
+A person reading a fluent paragraph today cannot easily tell whether a person or an AI model wrote it. Language models trained on large corpus now write essays, code, product descriptions and news summaries at a quality that would not have been possible just a few years ago. As valuable as this capability is, it changes the economics of misinformation, academic dishonesty and automated spam. Institutions therefore want a way to answer a simple question: did this text come from a model I know about?
+\par
+
+There are several responses to this question. Post-hoc classifiers attempt to recognize styles with machine writings from the text alone. Provenance metadata, such as standards developed by the Coalition for Content Provenance and Authenticity, attaches signature information to a file. Watermarking is another alternative. Instead of inspecting the output after completion, it changes how the model chooses each token so that the output carries a hidden, statistically detectable pattern. A verifier who knows the secret key can then test for that pattern without accessing the original prompt or to the model.
+\par
+
+\section{Problem Statement}
+Watermarking might appear straightforward, but the design space is constrained by competing goals. A watermark should be detectable after a modest number of tokens, and because wrongly accusing a human author is a serious harm, it should keep false positives extremely rare. It should also not noticeably degrade the quality, diversity or factual accuracy of the text. It should survive ordinary edits such as light paraphrasing, translation, or the insertion of a few sentences by a human. And finally, it should be secure: an adversary without the key should not be able to forge the watermark on human text or erase it cheaply.
+\par
+
+All of these goals compete with each other. A stronger watermark signal generally requires introducing more bias into the model's sampling process, which can affect the quality of the generated text. Making the signal less noticeable usually means spreading it more thinly, which can make detection more difficult, especially in short passages. Schemes differ in where they set this trade-off, and the choice matters for how they would be used in practice. So the point of this report is therefore not which watermark is best, but which design offers the most useful balance in a given deployment.
+\par
+
+\section{Objectives}
+
+The main objectives of this report are to explain how SynthID-Text and two alternative watermarking approaches work, and how their designs affect their performance. It also aims to establish a common framework for comparing these methods based on their detectability, output quality, robustness and computational overhead. Finally, the report uses existing research and theoretical analysis to evaluate the strengths and weaknesses of each approach and identify the situations in which they would be most suitable.
+\par
+
+\section{Scope and Limitations}
+The analysis concerns text watermarks applied at generation time to autoregressive language models. It does not cover image or audio watermarking, post-hoc classifiers, or metadata standards except where they are relevant to policy. This report is based on theoretical analysis and existing literature. Findings taken from published studies are attributed to their respective sources, and comparisons between the methods are mainly qualitative.
+\par
+
+\chapter{Background And Literature Review}
+\section{How Language Models Generate Text}
+An autoregressive language model generates text sequentially, one token at a time. At each step it computes a vector of logits then converts them into a probability distribution with a softmax function. A decoding strategy then selects the next token from that distribution.
+\par
+
+Formally, given an input sequence of tokens x1, x2, x3, \ldots{}, xt the model predicts the next token xt+1 according to a conditional probability distribution:                                  P(xt+1 | x1, x2, x3, \ldots{}, xt) This process is repeated until the model generates an end-of-sequence token or reaches a predefined generation limit.
+\par
+
+\subsection*{From logits to probabilities}
+At each generation step, the model produces a vector of numerical values called logits. Each logit corresponds to a token in the model's vocabulary and represents the model's unnormalized preference for selecting that token as the next token. For example, suppose the model has to choose the next token after the phrase: The capital of France is \_\_\_\_\_\_\_\_\_ It might produce the following logits:
+\par
+
+Candidate token                                    Logit
+\par
+
+Paris                                        5.2
+\par
+
+London                                           1.8
+\par
+
+Berlin                                           1.2
+\par
+
+Rome                                            0.7
+\par
+
+Madrid                                           0.3
+\par
+
+Logits can be positive, negative, or zero, and they are not probabilities because they are not constrained to sum to one or fall between zero and one. To convert these logits into a probability distribution, the model applies the softmax function:
+\par
+
+\[ \text{P(xi) =                       ezi} \]
+ $\sum$Vj=1 ezj Where: \textbullet{}  zi is the logit associated with token i. \textbullet{}  V is the vocabulary size. \textbullet{}  e is the exponential function. \textbullet{}  P(xi) is the resulting probability of selecting token i. Softmax transforms the logits into probabilities between zero and one, with all probabilities summing to one. The resulting distribution represents the model's relative preferences for possible next tokens. A decoding strategy then determines how the next token is selected from this distribution.
+\par
+
+\subsection*{Decoding strategies}
+A decoding strategy is the procedure used to select the next token from the probability distribution produced by the model. Different decoding strategies can produce substantially different outputs, even when the underlying model and input prompt remain unchanged. Two fundamental approaches are greedy decoding and probabilistic sampling. Greedy decoding Greedy decoding always selects the token with the highest probability at each step of the generation: xt+1=arg maxxi P(xi | x1, \ldots{}, xt) In other words, the algorithm selects the most likely token without considering alternative candidates. For this probability distribution is:
+\par
+
+Token                           Probability
+\par
+
+Paris                              0.70
+\par
+
+London                               0.15
+\par
+
+Berlin                              0.10
+\par
+
+Rome                                0.05
+\par
+
+Greedy decoding always selects Paris. The main advantage of greedy decoding is that it is deterministic: given the same model, prompt, and configuration, it produces the same sequence of tokens. However, greedily selecting the most probable token at every step does not necessarily produce the most probable overall sequence. It can also lead to repetitive, predictable, and less diverse text. Probabilistic sampling Unlike greedy decoding, sampling selects the next token randomly according to the probability distribution generated by the model. For example, given the distribution above, the probability of selecting Paris is 70\%, London is 15\%, Berlin is 10\%, and Rome is 5\%. So the model does not always select the most probable token. Instead, it draws a token from the distribution, meaning that a less probable token can sometimes be selected. This introduces stochasticity into the generation process. Consequently, running the same prompt multiple times can produce different outputs, even when the model parameters remain unchanged. Sampling is particularly useful for generating diverse, creative, and less predictable text.
+\par
+
+\subsection*{Controlling randomness during sampling}
+The probability distribution can be modified before sampling to control how predictable or diverse the generated text will be. Three commonly used mechanisms are temperature scaling, top-k sampling, and top-p (nucleus) sampling. Temperature scaling Temperature is a parameter used to adjust the sharpness of the probability distribution before sampling. It's like dividing each logic by a certain amount to even out or extremeize their values. It is applied directly to the logits before softmax:
+\par
+
+\[ \text{P(xi) =                   exp(zi/T)} \]
+ $\sum$Vj=1 exp(zj/T) Where T represents the temperature. It has the following effects: \textbullet{}  Low temperature (T < 1): Makes the distribution sharper, increasing the probability of high-ranked tokens and reducing the probability of less likely tokens. The generated text becomes more predictable.
+\par
+
+\begin{itemize}
+\item  Temperature equal to 1: Leaves the original softmax distribution unchanged.
+\begin{itemize}
+\item  High temperature (T > 1): Makes the distribution flatter, increasing the relative
+\end{itemize}
+probability of less likely tokens and introducing greater diversity into the generated text. For example, a low temperature makes the model more likely to select the most probable continuation, whereas a high temperature allows alternative continuations to be selected more frequently. Temperature does not directly introduce randomness into the model's logits. Rather, it changes the probability distribution from which the sampling algorithm draws. Top-k sampling Top-k sampling restricts the candidate tokens to the k tokens with the highest probabilities. All other tokens are removed from the candidate set, and the remaining probabilities are renormalized so that they sum to one. For example, if the distribution contains 10,000 possible tokens and k=5, only the five most probable tokens are used. Therefore it prevents the model from selecting extremely unlikely tokens while also preserving diversity in its output. However, a fixed value of k does not adapt to the shape of the probability distribution. In some contexts, only a few tokens may be plausible, while in others, many tokens may be reasonable alternatives. Nucleus (top-p) sampling Top-p sampling, also known as nucleus sampling, addresses this limitation by selecting candidate tokens based on the sum of their probabilities instead than a specific number of tokens. The algorithm sorts tokens in descending order of probability and selects the smallest set of tokens whose cumulative probability reaches or exceeds a predefined threshold p. For example, suppose the distribution is:
+\par
+
+Token           Probability             Cumulative probability
+\par
+
+A                0.50                          0.50
+\par
+
+B                0.25                          0.75
+\par
+
+C                0.15                          0.90
+\par
+
+D                0.07                          0.97
+\par
+
+E                0.03                            1.00
+\par
+
+If p=0.90, the candidate set consists of A, B, and C. The probabilities of the selected tokens are then renormalized before sampling. Unlike top-k sampling, the number of eligible tokens changes depending on how concentrated or distributed the original probability distribution is. When the model is highly confident about the next token, the candidate set may be small. When the model is uncertain, the candidate set may contain more tokens. Watermarking Watermarking schemes intervene at this decoding step. They replace or bias the sampling procedure so that the chosen tokens are correlated with a secret key in a way that a verifier can test. The key property that makes this possible is that the sampling procedure is under the provider's control, whereas the statistical behaviour of the resulting text is observable by anyone who reads it.
+\par
+
+Many statistical text watermarking techniques exploit the fact that an autoregressive language model does not necessarily need to select the most probable token. Instead, it can select among multiple plausible tokens according to a probability distribution. This provides an opportunity to introduce a detectable statistical bias into the token-selection process without making the generated text obviously different.
+\par
+
+\section{A Taxonomy of Text Watermarks}
+Text watermarks can be grouped by the stage at which they act. Logit-based methods add a bias to the logits of tokens chosen by a keyed rule, so that favoured tokens become somewhat more probable. Sampling-based methods leave the logits untouched but make the random choice itself keyed, so that the selected token depends on both the distribution and a pseudorandom sequence. Edit-based methods, which operate after generation, are outside the scope of this report because they do not require access to the decoding process and are generally harder to make robust.
+\par
+
+The logit-based and sampling-based families differ in a fundamental way. Logit-based schemes change the distribution the model samples from, so the output is no longer exactly what the model would have produced; the change is small but nonzero. Sampling-based schemes, when designed carefully, can leave the marginal distribution of each token unchanged, which is the sense in which they are described as distribution-preserving. SynthID-Text sits between these poles: it modifies the sampling step through a sequence of keyed selection rounds, and its
+\par
+
+designers tuned it to keep quality changes small in practice rather than to guarantee exact preservation.
+\par
+
+\section{Statistical Detection}
+Detection in all these schemes is a hypothesis test. The null hypothesis is that the text was produced without the watermark, so its tokens should show no keyed correlation. Each scheme defines a score over the token sequence, and the verifier compares that score with a threshold chosen to bound the false positive rate. Because text is evaluated in windows, the score typically aggregates evidence across many tokens, and the length of text needed to reach a given confidence is a central practical metric. Short passages, such as a single sentence, usually carry too little evidence to test reliably.
+\par
+
+\section{Attacks and Robustness}
+A watermark is only useful if it survives the transformations an adversary is likely to apply. Krishna et al. showed that a paraphrasing model could substantially reduce the detectability of watermarked output while preserving meaning, and that retrieval over a database of the provider's own generations offered a partial defence. Sadasivan et al. argued more broadly that as text quality approaches human quality, the statistical gap that any detector relies on narrows, which places a ceiling on what post-hoc detection can achieve. Watermarks are more robust than classifiers in this respect because they rely on a designed signal rather than on a natural statistical difference, but they are not immune: an attacker can paraphrase, translate, or mix watermarked and unwatermarked passages to dilute the signal.
+\par
+
+A second class of threat concerns spoofing, in which an adversary produces text that falsely appears watermarked. For schemes with a simple, public statistical structure, spoofing can be practical, since an attacker can learn which token patterns the detector rewards. Keeping the key secret and designing scores that resist this kind of inference are therefore important parts of the security story.
+\par
+
+\section{Current State of the Art}
+Watermarking research has moved quickly since 2023. Kirchenbauer et al. introduced the red- green list approach and analysed its detectability and its effect on perplexity. Subsequent work examined the reliability of such watermarks across tasks and proposed unbiased variants that aim to remove the distortion. Christ, Gunn and Zamir gave a complexity-theoretic treatment of undetectable watermarks, showing that under cryptographic assumptions a sampling scheme can be made indistinguishable from unwatermarked output to anyone without the key. Google
+\par
+
+DeepMind then published SynthID-Text, which was evaluated on a large live deployment as well as on benchmarks, and which was released alongside tooling that other developers can use.
+\par
+
+The field has not converged. Research directions include stronger robustness to paraphrase and translation, watermarks that survive partial editing of long documents, the interaction between watermarking and model distillation, and standards for how detectors should report confidence to non-expert users. The comparison in this report focuses on the three approaches that are both well documented and representative of distinct design choices.
+\par
+
+\chapter{Watermarking Methods Under Comparison}
+\section{A Common Framework}
+Although the three methods differ in detail, they share a common structure, and describing it once makes the differences easier to see. Every scheme involves a provider that controls generation and a verifier that tests text afterwards. The provider holds a secret key k. At each generation step the language model produces a probability distribution p(v) over the vocabulary, and the provider replaces the ordinary sampling step with a keyed rule. The rule uses a pseudorandom function that takes the key, a short window of the preceding tokens, and a candidate token, and returns a value that looks random to anyone without the key. Figure 3.1 shows the resulting generation and detection pipeline.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-005.png}
+\caption{Common generation and detection pipeline for keyed text watermarks}
+\end{figure}
+
+Detection reverses the process without needing the model. The verifier takes the text under test, recomputes the keyed values for each token using the same key and context windows, and aggregates them into a score. If the text was produced without the watermark, the keyed values behave like independent random draws, so the score follows a known null distribution. If the watermark was applied, the sampling rule has favoured tokens with high keyed values, and the score is shifted. A threshold chosen from the null distribution then bounds the false positive rate. Three questions distinguish the methods: where the keyed information enters the sampling step,
+\par
+
+which statistic summarises the evidence, and how far the output distribution is changed in the process. The remainder of this chapter answers those questions for each method in turn.
+\par
+
+\section{SynthID-Text: Tournament Sampling}
+\subsection{Definition and Applications}
+SynthID-Text is a sampling-based watermark developed by Google DeepMind for identifying text produced by large language models. It is described as a modification of the decoding step and can, in principle, be applied to a model without retraining. Its main application is attribution at scale: a provider generating very large numbers of responses could mark all of them and later run a detector over public text to estimate whether a given passage came from its models. Because it modifies only the sampling step, it is compatible with common decoding configurations such as temperature scaling and top-k or top-p truncation, which are applied to the distribution before the tournament begins.
+\par
+
+\subsection{Learning Process and Mathematical Interpretation}
+The scheme works in three stages. In the first, a family of keyed functions g1, g2, up to gm assigns each candidate token a pseudorandom value, called a g-value, computed from the secret key, a window of preceding tokens, the candidate token and the layer index. In the published description these values are typically binary, each equal to one with probability one half, though other distributions are possible. In the second stage, a tournament selects the output token. A set of candidates, whose size grows with the number of layers m, is drawn from the model's distribution. The candidates are paired, and in each pair the token with the higher g-value for the current layer advances, with ties broken at random. After m rounds a single token remains, and it becomes the output. In the third stage, the detector recomputes the g-values for the observed tokens at every layer and averages them. Watermarked text shows an average above one half, because the tournament systematically advances tokens with high g-values.
+\par
+
+The score has a simple null distribution. If the text is unwatermarked and the g-values are binary with probability one half, then each scored g-value has mean one half and variance one quarter. Averaging N approximately independent values therefore gives a score with mean one half and standard deviation one over two root N, and the standardised score is two times root N times the excess of the mean over one half. Under the alternative hypothesis, the mean is shifted upward by an amount that grows with the number of layers and with the entropy of the model's distribution. Two design details protect this calibration. Repeated context masking skips positions whose context window has already been scored, so that repeated phrases cannot be
+\par
+
+counted as fresh evidence. Using different keyed functions for different layers keeps the layer contributions approximately independent.
+\par
+
+The authors describe configurations that range from distribution-preserving, in which the tournament leaves the average output distribution unchanged across keys, to configurations that accept some distortion in return for stronger detectability. This is the sense in which SynthID- Text sits between the logit-biasing and distribution-preserving families: its tournament structure offers a tunable amount of signal per token.
+\par
+
+\subsection{Worked Example}
+Figure 3.2 illustrates a tournament with two layers on a toy example. Four candidate tokens are drawn from the model's distribution. Their layer-one g-values are one, zero, zero and one. In the first round, token A beats token B and token D beats token C. In the second round, the g-values for the surviving tokens are zero for A and one for D, so D is emitted. The detector would later recompute these g-values for token D, and across a long passage the average of the recomputed values would sit above one half.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-006.png}
+\caption{Two-layer tournament sampling on a toy example (illustrative values)}
+\end{figure}
+
+\subsection{Design Parameters}
+Table 3.1 lists the parameters that shape the behaviour of the scheme and the qualitative effect of changing each.
+\par
+
+Table 3.1 - Design parameters of tournament sampling Parameter                  Role                             Qualitative effect of increasing it Number of layers m         Rounds of keyed selection        Stronger signal per token; more candidates to process; larger potential distortion Context window length      Tokens hashed with the key       Fewer repeated windows and better calibration; less robust to local edits g-value distribution       Range of keyed values            Affects how much information each comparison carries Repeated-context masking   Skips already-scored windows     Protects false positive rate on repetitive text; slightly less evidence Detection score            Mean or weighted combination     Different scorers trade simplicity against power of g-values
+\par
+
+\subsection{Strengths and Weaknesses}
+The principal strength of the design is that the signal is distributed across many tokens through a mechanism that does not require large logit changes, so quality is expected to be well preserved, and its authors report supporting evidence from a large live deployment. A second strength is its calibration controls, which treat repeated context explicitly. The weaknesses are shared with all context-keyed schemes. A short window of preceding tokens must survive for the g-values to be recomputed, so heavy rewriting weakens the signal. The detection statistic is also less transparent than a binomial count, and the method's guarantees rest on the key remaining secret.
+\par
+
+\section{Red-Green List Watermarking (KGW)}
+\subsection{Definition and Applications}
+The red-green list method of Kirchenbauer et al. is the reference point for logit-based watermarking. It is simple to state, easy to analyse, and has become a baseline in much of the subsequent literature. Its appeal is that the detector is a plain statistical test on token counts, which makes its false positive rate straightforward to control and to explain to non-specialists.
+\par
+
+\subsection{Learning Process and Mathematical Interpretation}
+At each generation step, the vocabulary is partitioned into a green list and a red list using a pseudorandom function seeded by the secret key and the previous token. A fraction $\gamma$ of the vocabulary is placed on the green list. The logit of every green token is then increased by a constant $\delta$ before the softmax, which makes green tokens more probable without forbidding red ones.
+\par
+
+Over a passage of T scored tokens, the detector counts the number of green tokens, denoted |s|G. Under the null hypothesis that the text is unwatermarked, each token is green with probability $\gamma$.
+\par
+
+Therefore|s|G follows a binomial distribution: |s|G $\sim$ Binomial(T,$\gamma$)
+\par
+
+Its mean and variance are:
+\par
+
+\[ \text{E[ |s|G ]=\textbackslash\{\}gammaT} \]
+
+\[ \text{Var( |s|G )=T\textbackslash\{\}gamma(1-\textbackslash\{\}gamma)} \]
+The detector computes the z-score as:
+\par
+
+|S|G -$\gamma$T z = T$\gamma$(1-$\gamma$)
+\par
+
+and flags the text when z exceeds a threshold. For example at a threshold of Z=4 corresponds to a one-sided false positive rate of about 3 in 100,000 under the normal approximation:
+\par
+
+\[ \text{P(Z>4) \textbackslash\{\}approx  0.0000317} \]
+
+The parameters $\gamma$ and $\delta$ control the trade-off. A larger delta produces a stronger signal and therefore easier detection, but it also shifts the sampled distribution further from the model's own, which lowers output quality and can change the character of the text. Kirchenbauer et al. report that moderate settings yield strong detection on passages of a few hundred tokens with little effect on perplexity for typical tasks, while very aggressive settings degrade fluency. This sensitivity to parameters is the main practical weakness of the method.
+\par
+
+\subsection{Example}
+Figure 3.3 uses a toy vocabulary of eight tokens and gamma equal to one quarter, so two tokens are green. In the original distribution the two green tokens together hold about 21 percent of the probability mass. After adding delta equal to two to their logits, they hold about 66 percent. A sampler drawing from the modified distribution will therefore choose a green token roughly two thirds of the time, where an unwatermarked sampler would do so about one fifth of the time. Over a passage of a few hundred tokens, this excess accumulates into a large z-score.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-007.png}
+\caption{Red-green partition and its effect on a toy distribution (illustrative values)}
+\end{figure}
+
+\subsection{Design Parameters and Variants}
+Table 3.2 - Design parameters of the red-green list scheme Parameter                   Role                              Qualitative effect of increasing it Green fraction gamma        Share of vocabulary favoured      Changes the null rate of green tokens and the variance of the test Bias delta                  Logit increase for green tokens   Stronger signal per token; greater distortion and quality loss Context width               Tokens used to seed the           Wider context improves security but is less partition                         robust to local edits Detection threshold z       Decision boundary                 Higher threshold lowers false positives and raises tokens needed
+\par
+
+Variants alter the seeding rule. Zhao et al. propose using a fixed green list that does not depend on context, which makes the signal more robust to editing but also easier for an adversary to learn. Hu et al. propose unbiased variants that adjust the sampling so that the expected output distribution equals the model's own. These variants illustrate the trade-offs identified in Section 1.2: changes that buy robustness or quality tend to cost security or signal strength.
+\par
+
+\subsection{Strengths and Weaknesses}
+The strengths of the red-green list are its analytical transparency, its low computational cost, and the ease with which its detector can be explained and audited. Its weaknesses follow from the same simplicity. The logit bias is a real change to the distribution, so quality is affected, and the partition structure is learnable from samples, which exposes the scheme to spoofing and to targeted removal.
+\par
+
+\section{Distribution-Preserving Gumbel-Max Watermarking}
+\subsection{Definition and Applications}
+The third family aims to leave the output distribution unchanged in expectation. Aaronson proposed a scheme based on the Gumbel-max trick, in which the next token is chosen as the argmax of the logits plus keyed Gumbel noise. Because the argmax of perturbed logits is exactly distributed according to the original softmax when the noise is genuinely random, a single generation is indistinguishable in distribution from unwatermarked sampling. Christ, Gunn and Zamir extended this line of thought to show that, under cryptographic assumptions, undetectable watermarks can be constructed. This family is the natural choice when preserving the model's exact behaviour is a priority, such as in settings where a provider must certify that output quality is untouched.
+\par
+
+\subsection{Learning Process and Mathematical Interpretation}
+In the Gumbel-max formulation, a keyed pseudorandom value Ui $\in$ (0,1) is derived for each candidate token i from the secret key and a context window. The selected token is the one that maximises: *                  1/pi i = arg max ui Equivalently, using logarithmic transformations, this can be expressed as: * i = arg max log(pi - log(- logui))
+\par
+
+When the ui are independent and uniformly distributed over (0,1), this selection procedure samples exactly from the original distribution p, and preserving the model's sampling distribution.
+\par
+
+The detector recomputes the u-values for the observed tokens and and calculates the following statistic over a passage of T tokens:
+\par
+
+T ST = $\sum$ - ln(1 - ut) t=1
+\par
+
+Under the null hypothesis (i.e., unwatermarked text), each term follows an exponential distribution with mean 1:
+\par
+
+- ln(1 - ut) \textasciitilde{} Exp(1)
+\par
+
+Consequently, the sum follows a gamma distribution:
+\par
+
+\[ \text{ST \textasciitilde{} Gamma(T,1)} \]
+
+The detector uses this theoretical distribution to calculate an exact p-value and determine whether the observed text is statistically consistent with unwatermarked generation. Watermarked text tends to select tokens associated with higher u-values, thereby increasing ST.
+\par
+
+The price of exact preservation is paid elsewhere. Because the signal is carried by the choice among high-probability tokens, the scheme provides little detection power when the model's distribution is very peaked, as is common for low-entropy outputs such as code or formulaic text. In the simplest form, the keyed values are a deterministic function of the context, so the same prompt and key would reproduce the same text. Practical designs must therefore add randomness or accept reduced diversity, and the handling of this choice affects both quality and security.
+\par
+
+\subsection{Example}
+Figure 3.4 uses four candidate tokens with model probabilities 0.50, 0.30, 0.15 and 0.05 and keyed values 0.40, 0.90, 0.70 and 0.95. The keyed scores, computed as u raised to the power of one over p, are 0.16, 0.70, 0.09 and 0.36. The second token has the highest score and is selected, even though it is not the most probable token. Across many positions and many keys, each token is chosen with exactly its model probability, so the output distribution is unchanged, yet for a fixed key the choices are correlated with the u values in a way the detector can test.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-008.png}
+\caption{Gumbel-max selection on a toy example (illustrative values)}
+\end{figure}
+
+\subsection{Strengths and Weaknesses}
+The strengths of this family are its absence of distribution distortion, its exact null distribution for detection, and its security properties under cryptographic assumptions. Its weaknesses are weaker evidence on low-entropy text, sensitivity to the way context windows and determinism are handled, and a security guarantee that depends entirely on the secrecy of the key.
+\par
+
+\section{Other Approaches and Summary}
+Other designs occupy points between those described above. Unigram watermarking fixes the green list globally, trading security for robustness. Unbiased watermarks modify logit biasing so that the average distribution matches the original. Post-hoc classifiers and provenance metadata operate outside the decoding step and are complementary rather than alternative. Table 3.3 summarises the keyed quantity, selection rule, detection statistic and null distribution of the three methods in this report.
+\par
+
+Table 3.3 - Summary of the three methods Method          Keyed quantity         Selection rule               Detection statistic    Null distribution SynthID-Text    g-values per layer     Tournament over              Mean g-value           Approximately sampled candidates                                  normal around one half (binary g-values) KGW             Green list             Add delta to green           Green-token z-score    Binomial, normal membership             logits, then sample                                 approximation Gumbel-max      Uniform value u        Argmax of u raised to 1/     Sum of minus log(1     Gamma with shape T per token              p                            minus u)
+\par
+
+\chapter{Evaluation Framework And Comparative Analysis}
+\section{Purpose of the Comparison}
+This chapter sets out the axes on which the three approaches should be compared and summarises what the analysis and the published literature indicate. The aim is to make the comparison consistent. Each method is considered under the same model family, the same passage lengths and the same false positive budget, so that observed differences in the theoretical properties reflect the watermarking mechanism rather than the conditions of any test. Where the chapter shows a chart, the chart is derived from a closed-form expression or is a labelled schematic, and the assumptions are stated in the caption.
+\par
+
+\section{Metrics}
+Five metrics are central, and Table 4.1 defines them. Together they cover the questions a deployer would ask: whether the watermark can be detected, whether it harms the text, whether it survives edits, whether it can be forged, and what it costs to run.
+\par
+
+Table 4.1 - Evaluation metrics Metric             Definition                                           Why it matters Detectability      True positive rate at a fixed false positive rate,   Determines the shortest passage that can as a function of tokens scored                       be tested Quality            Divergence from the original distribution;           A watermark that harms output will not
+\par
+
+Metric             Definition                                       Why it matters perplexity, preference or task accuracy change   be adopted Robustness         Drop in true positive rate after paraphrase,     Real text is edited before it is shared translation or mixing Security           Resistance to spoofing and to learning the key   Protects people from false accusation pattern Overhead           Extra latency per token and cost of detection    Determines feasibility at scale
+\par
+
+\section{Evaluation Methodology}
+A theoretical comparison of this kind can be framed as a set of questions answered by analysis and by the published literature. For each scheme, the analysis asks how the detection statistic behaves under the null and alternative hypotheses, how many tokens are needed to reach a target true positive rate at a fixed false positive rate, how far the output distribution departs from the model's own, and how the detection statistic responds to edits modelled as a mixture of watermarked and unwatermarked tokens. Each question can be posed for the same model family and the same range of passage lengths, so that the three schemes are compared on common axes. The framework also identifies the quantities that a published study would need to report, so that results from different sources can be compared on a consistent basis.
+\par
+
+\section{Detection Power}
+All three detectors compare an aggregate score with a threshold, and for long passages the aggregate is approximately normal by the central limit theorem. This allows a general statement. Let d be the per-token standardised effect size, meaning the shift in the expected per-token score under the watermark divided by its standard deviation under the null. For a passage of T independent tokens and a one-sided test with false positive rate alpha, the true positive rate is approximately Phi of (d times root T minus z\_alpha), where Phi is the standard normal distribution function and z\_alpha is its upper alpha quantile. Detection power therefore depends on the product d root T: doubling the effect size has the same effect as quadrupling the passage length.
+\par
+
+Figure 4.1 - Detection power as a function of passage length (analytical; effect sizes are assumed for illustration)
+\par
+
+Figure 4.1 shows this relationship for four assumed effect sizes. The curves do not describe particular methods. They show why short passages are hard to test and why any scheme that raises d, whether by increasing delta or the number of tournament layers, shortens the text needed. The effect size is not a fixed property of a scheme. It depends on the entropy of the model's output, as Figure 4.2 illustrates schematically. When the next-token distribution is flat, there are many plausible tokens among which the keyed rule can choose, and the signal is strong. When the distribution is nearly deterministic, there is little room to choose, and all methods lose signal. The distribution-preserving family is the most affected, because it cannot bias away from the most probable token without distorting the output.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-009.png}
+\caption{Signal versus output entropy (conceptual schematic; not measured data)}
+\end{figure}
+
+\section{Quality and Distortion}
+Distortion can be measured as the divergence between the watermarked and the original next- token distribution. For the red-green list, a closed form exists in the idealised case of a flat original distribution. With green fraction gamma and bias delta, the probability of choosing a green token becomes gamma e\textasciicircum{}delta divided by (1 plus gamma (e\textasciicircum{}delta minus 1)), and the Kullback-Leibler divergence from the original distribution equals that probability times delta minus the natural logarithm of the denominator. Figure 4.3 plots both quantities for gamma equal to one quarter. As delta grows, the green fraction rises steeply and then saturates, while the divergence keeps increasing. Beyond a moderate delta, additional bias buys little extra signal but continues to distort the output, which is the formal reason that moderate settings are recommended.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-010.png}
+\caption{Red-green trade-off in the idealised flat-distribution case (closed form, gamma = 0.25)}
+\end{figure}
+
+The flat distribution is the most favourable case for signal, so Figure 4.3 should be read as an upper bound on the shift available from a given delta rather than a typical value. For the Gumbel- max family, the divergence is zero in expectation by construction. For tournament sampling, the divergence depends on the configuration: the distribution-preserving configuration has none, while configurations that strengthen detectability accept a small positive divergence.
+\par
+
+\section{Computational Overhead}
+Overhead has two parts: the cost added to each generation step and the cost of running the detector. Table 4.2 gives the order of the added work per token. All three schemes add little compared with the forward pass of a large model. The red-green list needs to seed a partition and add a constant to a subset of logits, which is work proportional to the vocabulary size. Tournament sampling needs to draw the candidate set and evaluate g-values for the candidates in each layer, with the cost growing with the number of layers. The Gumbel-max scheme needs one keyed value per vocabulary entry. In all cases, detection is linear in the length of the text and does not need the model.
+\par
+
+Table 4.2 - Order of computational overhead Method             Added work per generated token                      Detector cost SynthID-Text       Candidate sampling and keyed comparisons across m   Linear in tokens times layers layers
+\par
+
+Method             Added work per generated token                           Detector cost KGW                Seed partition; add delta to green logits (vocabulary-   Linear in tokens; count green hits sized) Gumbel-max         One keyed value per vocabulary entry (vocabulary-        Linear in tokens; sum of sized)                                                   transformed values
+\par
+
+\section{Robustness to Paraphrasing and Editing}
+Robustness is where the methods are most likely to be tested in practice, and the evidence is less settled than detectability. Figure 4.4 summarises the two attack classes. Removal attacks aim to reduce the signal, through paraphrasing, translation, mixing with unwatermarked text or word- level substitution. Spoofing attacks aim to forge the signal, so that human-written text appears watermarked.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-011.png}
+\caption{Attack surface of a text watermark}
+\end{figure}
+
+The effect of removal attacks can be modelled simply. Suppose that after editing, only a fraction f of the scored tokens still carry the watermark, while the rest behave as unwatermarked. The expected shift in the aggregate score is then reduced to f times its original value, so the effective effect size falls to f times d. Figure 4.5 plots the resulting power for an assumed starting effect size. Halving the surviving fraction requires about four times as many tokens to restore the same power, and a heavily edited short passage becomes effectively undetectable. This model also shows why mixing attacks are effective: an adversary does not need to defeat the watermark, only to dilute it.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-012.png}
+\caption{Dilution model of editing (analytical; d = 0.3 and FPR = 0.1 percent assumed)}
+\end{figure}
+
+Krishna et al. showed that an adaptive paraphraser can reduce detection for many schemes, and that retrieval over the provider's own generation history recovers part of the lost signal. Because the defence depends on storing generations, it raises privacy and cost questions that do not arise for purely keyed detection. Table 4.3 summarises the expected exposure of each method to the principal attacks, based on the structure of each scheme.
+\par
+
+Table 4.3 - Expected exposure to attacks (qualitative) Attack                  SynthID-Text              KGW                        Gumbel-max Light edits             Signal diluted; mostly    Signal diluted; mostly     Signal diluted; context survives                  survives                   windows broken near edits Heavy paraphrase or     Signal largely lost       Signal largely lost        Signal largely lost translation Mixing with unmarked    Dilution model applies    Dilution model applies     Dilution model applies text Spoofing from samples   Harder to infer pattern   Easier when partition is   Hard without the key learnable
+\par
+
+\section{Security and Spoofing}
+Security concerns the ability of an adversary to forge or erase the signal. The red-green list is the most exposed because its statistical structure is simple: an adversary who gathers many
+\par
+
+watermarked samples can estimate which tokens tend to follow which, and can then write text that scores as green, producing a false accusation, or substitute tokens to erase the signal. Tournament sampling and the distribution-preserving scheme are harder to reverse-engineer from samples, though neither is secure if the key is exposed. The honest conclusion is that none of the methods reliably survives aggressive, deliberate rewriting, and that security claims should be stated for specific adversary capabilities rather than as general properties.
+\par
+
+\section{Expected Characteristics}
+Table 4.4 summarises the qualitative position of each method on the principal design axes, as established by the analysis in Chapter 3 and in the cited sources. The entries are qualitative characterisations and do not constitute measured values.
+\par
+
+Table 4.4 - Comparison of watermarking approaches Criterion                       SynthID-Text                    KGW red-green list         Gumbel-max (distribution- preserving) Stage of intervention           Sampling (tournament)           Logit bias                 Sampling (keyed argmax) Effect on output                Small, designed to be           Measurable shift           None in expectation distribution                    minimal Detection cost (tokens          Moderate                        Low to moderate            Higher on low-entropy needed)                                                                                    text Output quality impact           Low, per the design             Depends on delta; can be   Negligible rationale                       noticeable Analytical simplicity           Moderate                        High                       High Public description              Available                       Widely studied             Reference constructions Spoofing resistance             Moderate to good                Weaker with public         Depends on key secrecy parameters
+\par
+
+Table 4.5 condenses the same analysis into a rating matrix. The ratings are ordinal judgements on three levels, derived from the preceding sections, and they are meant to show relative positions rather than measured quantities.
+\par
+
+Table 4.5 - Qualitative rating matrix (Strong, Moderate, Limited) Criterion                       SynthID-Text                      KGW              Gumbel-max Detectability on typical text                         Strong                     Strong             Moderate Detectability on low-entropy text                  Moderate                  Moderate                   Limited Quality preservation                                  Strong                 Moderate                   Strong Robustness to light edits                          Moderate                  Moderate               Moderate
+\par
+
+Criterion                SynthID-Text             KGW               Gumbel-max Robustness to heavy paraphrase            Limited              Limited              Limited Spoofing resistance                      Moderate              Limited               Strong Analytical transparency                  Moderate              Strong                Strong Low computational overhead               Moderate              Strong              Moderate
+\par
+
+\section{Key Differences and Selection Guide}
+Three differences separate the approaches. The first is the trade-off between distortion and signal strength: logit biasing is the simplest way to create a strong signal and also the most visible in output statistics, while distribution-preserving schemes avoid distortion at the cost of weaker signal on predictable text. The second is analytical transparency: the red-green list admits closed- form thresholds, which helps auditors and regulators, whereas tournament-based detection is more complex but was designed with calibration and repeated-context controls that address specific failure modes. The third is security posture: schemes whose statistics are simple enough to be inferred from public samples need stronger assumptions about key secrecy than schemes whose detectors resist such inference.
+\par
+
+A practical implication follows, summarised as a decision guide in Figure 4.6. For an application that prioritises exact model behaviour above all, the distribution-preserving family is the most principled, provided its weaker detection on low-entropy text is acceptable. For work that needs to reason formally about the watermark or to specify a fully analysable baseline, the red-green list is the most convenient reference. For a provider that generates content at scale and must keep quality close to its unwatermarked product, SynthID-Text offers a compelling combination of low distortion and an available description. Where none of these priorities dominates, watermarking is best combined with provenance metadata.
+\par
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.88\textwidth,height=0.48\textheight,keepaspectratio]{figures/figure-013.png}
+\caption{Decision guide for selecting a watermarking approach}
+\end{figure}
+
+\chapter{Discussion And Limitations}
+\section{Security and Key Management}
+A watermark is only as trustworthy as the secrecy of its key. If the key leaks, an attacker can both erase the watermark and forge it on arbitrary text, which would turn a provenance tool into a source of false accusations. Providers therefore need key rotation policies, access controls on detectors, and monitoring for unusual query patterns that might indicate probing. Detectors that expose a raw score to the public give adversaries a signal to optimize against, so careful designs return only a coarse verdict with a stated confidence.
+\par
+
+Watermarking also raises privacy questions. Because the detector must be run over text that users have chosen to share, providers must consider whether verification requests reveal information about who is checking what. Keyed schemes avoid storing user content, which is an advantage over retrieval-based defences, but the operational policy around detection requests still matters.
+\par
+
+\section{Policy and Regulatory Context}
+Regulators have begun to require machine-readable disclosure of AI-generated content. The European Union's Artificial Intelligence Act, in Article 50, sets transparency obligations for providers of systems that generate synthetic text, requiring that outputs be marked in a machine- readable format and detectable as artificially generated, subject to exceptions such as for content under human editorial responsibility. Watermarking is one technical route to such marking, but the law does not prescribe a method, and a watermark that is removed by light editing may not satisfy the spirit of the requirement. Policy and technical design must therefore be developed together, with clear statements of what a detector can and cannot establish.
+\par
+
+A further limitation is that a watermark identifies only text produced by the watermarking provider or by models that adopted the same scheme. Open-weight models can be run without any watermark, so ecosystem-wide provenance requires either industry agreement on a shared standard or complementary approaches such as signed metadata. The three methods compared here are therefore best seen as components of a layered strategy rather than as complete solutions.
+\par
+
+\chapter{Conclusion}
+This report compared three approaches to text watermarking for AI-generated content: SynthID- Text, the red-green list method of Kirchenbauer et al., and a distribution-preserving Gumbel-max scheme. The analysis shows that the methods occupy different points in a trade-off between output distortion, detection strength and analytical simplicity. SynthID-Text is distinctive in combining a tuned, low-distortion sampling procedure with reported evidence from large-scale deployment, which makes it the most directly applicable of the three to a production provider. The red-green list remains the clearest baseline and the easiest to analyse, but its visible distortion and public statistical structure make it a weaker choice where adversaries are active. Distribution-preserving schemes are the most principled with respect to quality, but they detect less reliably on predictable text.
+\par
+
+These methods are robust enough in detecting heavily paraphrased text, and none removes the need for careful key management and honest reporting of detector confidence. The most useful next step is a standardised, domain-specific benchmark that applies the framework in Section 4.3 to the same models and corpora, so that practitioners can choose a scheme on the basis of their own requirements rather than on the authors' reported results. Until such benchmarks exist, watermarking can be treated as one layer of a broader provenance strategy.
+\par
+
+\chapter{References}
+\begin{enumerate}
+\item Dathathri, S., See, A., Ghaisas, S., et al. (2024). Scalable watermarking for identifying large language model outputs. Nature, 634, 818-823. \url{https://doi.org/10.1038/s41586-024-08025-4}
+
+\item Kirchenbauer, J., Geiping, J., Wen, Y., Katz, J., Miers, I., \& Goldstein, T. (2023). A watermark for large language models. Proceedings of the 40th International Conference on Machine Learning (ICML). \url{https://arxiv.org/abs/2301.10226}
+
+\item Kirchenbauer, J., Geiping, J., Wen, Y., Shu, M., Saifullah, K., Kong, K., Fernando, K., Saha, A., Goldblum, M., \& Goldstein, T. (2023). On the reliability of watermarks for large language models. \url{https://arxiv.org/abs/2306.04634}
+
+\item Christ, M., Gunn, S., \& Zamir, O. (2024). Undetectable watermarks for language models. Proceedings of the 37th Annual Conference on Learning Theory (COLT). \url{https://arxiv.org/abs/} 2306.09194
+
+\item Aaronson, S. (2023). Watermarking of large language models. Simons Institute Workshop on Large Language Models and Transformers. Lecture and slides.
+
+\item Zhao, X., Ananth, P., Li, L., \& Wang, Y.-X. (2023). Provable robust watermarking for AI- generated text. \url{https://arxiv.org/abs/2306.17439}
+
+\item Krishna, K., Song, Y., Karpinska, M., Wieting, J., \& Iyyer, M. (2023). Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense. Advances in Neural Information Processing Systems (NeurIPS). \url{https://arxiv.org/abs/2303.13408}
+
+\item Sadasivan, V. S., Kumar, A., Balasubramanian, S., Wang, W., \& Feizi, S. (2023). Can AI- generated text be reliably detected? \url{https://arxiv.org/abs/2303.11156}
+
+\item Hu, Z., Chen, L., Wu, X., Wu, Y., Zhang, H., \& Huang, H. (2023). Unbiased watermark for large language models. \url{https://arxiv.org/abs/2310.10669}
+
+\item Gumbel, E. J. (1954). Statistical theory of extreme values and some practical applications. National Bureau of Standards Applied Mathematics Series, 33.
+
+\item Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention is all you need. Advances in Neural Information Processing Systems (NeurIPS). \url{https://arxiv.org/abs/1706.03762}
+
+\item European Parliament and Council of the European Union (2024). Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act), Article 50. Official Journal of the European Union.
+
+\item Coalition for Content Provenance and Authenticity (C2PA). Technical specification for content credentials. \url{https://c2pa.org/specifications/}
+\end{enumerate}
+\end{itemize}
+\end{document}
