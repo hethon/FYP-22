@@ -1,0 +1,64 @@
+\section{Spelling Correction and Homophone Orthography}
+
+\subsection{Distinct Problems}
+
+Four operations are easily confused. \textit{Typing error correction} recovers
+the intended input after a wrong or missing key. \textit{Homophone
+disambiguation} chooses among characters that sound alike to form the
+conventional spelling of a word. \textit{Orthographic normalization} replaces
+such characters with a single representative, usually as a preprocessing step.
+\textit{Morphological analysis} relates inflected forms to their stems. In
+addition, one Latin input may match several valid words, an ambiguity that only
+context or the user can resolve.
+
+\subsection{Spelling Correction}
+
+Amharic correction studies use several methods.
+Mekonnen~\cite{10.1145/2457276.2457281} combines an Amharic Metaphone encoding,
+which groups words by sound, with edit distance, which counts the changes needed
+to turn one word into another, and reports 81.7\% valid suggestions. Demilie and
+Salau~\cite{Demilie2022} use dictionaries for six Ethiopian languages and report
+an F-measure of 89.57\% for Amharic. Gezmu et
+al.~\cite{gezmu-etal-2018-portable} rank candidates within one or two edits
+using a noisy-channel model with a smoothed trigram language model and an error
+model derived from English. A non-word error produces a string that is absent
+from the lexicon, whereas a real-word error produces a valid word that is
+incorrect in its context. Lexicon-based detection can identify the former,
+whereas identifying the latter generally requires contextual evidence. Using a
+corpus of about 19 million tokens, they placed the correct word among the top
+five suggestions in 77\% of cases, against 62\% for GNU Aspell and 34\% for
+Hunspell. Other work at Ethiopian universities uses morphological
+analysis~\cite{shimelis2020amharic} or deep learning~\cite{maryamawit2022deep}.
+
+These results cannot be compared directly. A share of valid suggestions, an
+F-measure, and a top-five rate answer different questions, and each study used
+its own data. Only Gezmu et al.\ report baselines on the same test, although
+their error model comes from English rather than observed Amharic errors.
+Dictionary methods are light but struggle with unseen inflections. Corpus-driven
+noisy-channel methods need few hand-written rules but depend on a clean corpus.
+Morphological and neural methods can cover more forms at the cost of runtime
+complexity. Taken together, the evidence favours the noisy-channel approach for
+this project, but none of it covers errors made while typing informal Latin
+spellings. This project has to treat those errors separately from legitimate
+spelling variation.
+
+\subsection{Homophone Orthography}
+
+Cowley discusses the standardization of Amharic
+spelling~\cite{cowley1967standardisation}. A related issue for text entry is the
+treatment of homophone families \geez{ሀ}\slash\geez{ሐ}\slash\geez{ኀ},
+\geez{ሰ}\slash\geez{ሠ}, \geez{ጸ}\slash\geez{ፀ}, and \geez{አ}\slash\geez{ዐ}.
+Nigatu et al.~\cite{nigatu2025case} report that homophone normalization is a
+common preprocessing step which raises automatic scores in machine translation,
+but limits a model's handling of alternative spellings and weakens transfer to
+related languages. They recommend normalizing model output instead of training
+data. Their task differs from text entry, but it suggests that an input method
+should not collapse its lexicon. Conventional spellings should be ranked first,
+with the alternatives still available to the user.
+
+The literature therefore presents a trade-off. Homophone normalization can
+simplify processing and improve some machine translation scores, but collapsing
+homophone families can erase orthographic distinctions needed to represent
+conventional spellings. Since the cited normalization results concern
+translation rather than text entry, the effect of preserving these distinctions
+on typing accuracy remains an open question for this project to investigate.

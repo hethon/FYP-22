@@ -1,0 +1,68 @@
+\section{Existing Amharic Keyboards}
+
+Current Android keyboards for Amharic fall into two groups. Gboard and Fyn Geez
+rely on direct entry of Ethiopic characters, whereas Desh and Hahu support
+phonetic entry using Latin keys. Table~\ref{tab:keyboard-comparison} compares
+these four keyboards against the planned system using common functional
+criteria. The comparison is based on a preliminary hands-on evaluation conducted
+for this project. ``Yes'' and ``No'' indicate whether a feature was observed or
+not observed during testing, respectively. ``NT'' indicates that a feature was
+not tested, while ``N/A'' means that the criterion does not apply. ``Basic'' and
+``Uneven'' describe limited or inconsistent observed behaviour.
+
+% TODO: Retest all four keyboards and record the application versions, phone
+% model, Android version, test date, test inputs, and observed outputs.
+% Replace every "NT" with an observed result after testing.
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Preliminary comparison of existing Amharic Android keyboards and the
+    planned system (NT: not tested)}
+  \label{tab:keyboard-comparison}
+  \begin{tabular}{|p{0.25\textwidth}|p{0.11\textwidth}|p{0.11\textwidth}|p{0.11\textwidth}|p{0.11\textwidth}|p{0.11\textwidth}|}
+    \hline
+    \textbf{Criterion}             & \textbf{Gboard} & \textbf{Fyn Geez} & \textbf{Hahu} & \textbf{Desh} & \textbf{Proposed (planned)} \\
+    \hline
+    Phonetic transliteration       & No              & No                & Yes, rigid    & Yes           & Yes                         \\
+    \hline
+    Deferred commit                & No              & No                & No            & Yes           & Yes                         \\
+    \hline
+    Undo of a committed conversion & N/A             & N/A               & No            & No            & Yes                         \\
+    \hline
+    Tolerance of typing errors     & N/A             & N/A               & No            & Uneven        & Yes                         \\
+    \hline
+    Word completion                & Basic           & Basic             & No            & Yes           & Yes                         \\
+    \hline
+    Next-word prediction           & NT              & No                & No            & No            & Yes                         \\
+    \hline
+    Ge'ez numeral conversion       & No              & No                & No            & No            & Yes                         \\
+    \hline
+    Ethiopic punctuation           & Yes             & Yes               & No            & No            & Yes                         \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The preliminary comparison highlights different strengths and limitations among
+the existing keyboards. Gboard and Fyn Geez provide direct entry of Ethiopic
+characters and support Ethiopic punctuation, but do not provide the phonetic
+transliteration workflow considered in this project. Hahu supports phonetic
+entry through Latin keys, although its conversion rules were observed to be
+rigid and characters were committed immediately. Desh is the closest among the
+evaluated keyboards to the proposed system because it supports deferred
+conversion and word completion. However, the preliminary evaluation identified
+inconsistent suggestions and missing labialized forms in some test cases. For
+example, entering \textit{Salam} did not produce \geez{ሰላም} as a candidate.
+These observations are qualitative and do not establish comparative typing
+performance. The controlled benchmarks and user study described in
+Chapter~\ref{chap:methodology} are required to evaluate differences in typing
+speed, accuracy, and usability.
+
+The comparison informed several design decisions. Desh demonstrated the
+usefulness of deferred conversion and word completion, which are therefore
+included in the proposed system. The limitations observed in Hahu motivated the
+use of flexible transliteration mappings and a candidate bar. The inconsistent
+suggestions observed in Desh motivated separate mechanisms for handling spelling
+variations and typing errors. Finally, the absence of observed support for Ge'ez
+numeral conversion, next-word prediction, and undo of committed conversions
+informed their inclusion as planned system features.

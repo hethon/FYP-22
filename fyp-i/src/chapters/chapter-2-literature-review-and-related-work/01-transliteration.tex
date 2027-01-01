@@ -1,0 +1,88 @@
+\section{Transliteration and Mobile Keyboard Decoding}
+
+Transliteration maps text from one script to another. Keyboard decoding is the
+wider task of inferring, while the user is still typing, which text a sequence
+of key presses was meant to produce, including when some presses are wrong. For
+Amharic, the mapping from Latin input to Ethiopic output is many-to-many:
+several Latin spellings can stand for one Ethiopic character, and one Latin
+sequence can have several plausible readings. A decoder must therefore generate
+candidates and rank them, not merely substitute characters.
+
+\subsection{Rule-Based and Dictionary-Based Transliteration}
+
+The \ac{sera} defines a convention for representing Ethiopic text using ASCII
+characters, covering letters, numerals, and punctuation~\cite{sera1997}. Its
+primary purpose is computer interchange, although the specification also
+describes its possible use for keyboard entry. It provides a deterministic
+representation, but does not by itself rank competing interpretations of
+informal Latin input.
+
+Later Amharic work concentrates on converting existing text. Tedla's amLite uses
+a key map dictionary to convert transliterated data and reports accuracies of
+97.7\%, 99.7\%, and 98.4\% on three test
+samples~\cite{tedla2015amliteamharictransliterationusing}. Two of the samples
+are small, so the figures should not be read as typing accuracy. Abebaw et
+al.~\cite{abebaw2023} combine rules drawn from SERA, Google, Microsoft, and
+social-media spelling habits, and report 75.8\% accuracy on words that are not
+named entities and 84.6\% on personal names. Informal input is common: Belay et
+al.~\cite{destaw-etal-2022-question} collected 24,000 questions written in
+Latin-script Amharic, compared with 8,000 in Ethiopic script, from a Telegram
+channel.
+
+Rules and dictionary lookups are cheap to run and easy to inspect. Rules alone,
+however, do not say which of several readings is most likely, and a dictionary
+cannot return a word that it does not contain.
+
+\subsection{Statistical Decoding}
+
+Statistical methods treat transliteration as a ranking problem. In the
+noisy-channel formulation, the decoder chooses the target word $w$ that is most
+probable given the Latin input $x$:
+\begin{equation}
+  \hat{w} = \arg\max_w P(w \mid x)
+          = \arg\max_w P(x \mid w)\, P(w) \label{eq:noisy-channel}
+\end{equation}
+In Equation~\ref{eq:noisy-channel}, $x$ is the sequence of Latin keys typed, $w$
+is a candidate Ethiopic word, $\hat{w}$ is the word chosen, and $\arg\max_w$
+selects the candidate with the highest value. The channel model $P(x \mid w)$
+describes how users represent a word in Latin letters, including spelling
+variations and typing errors, while the language model $P(w)$ describes how
+likely that word is in Amharic text. The two can be estimated from different
+data. The factor $P(x)$ from Bayes' rule is omitted because it is constant
+across candidate words and therefore does not affect which candidate maximizes
+the probability.
+
+A \ac{wfst} is a finite-state machine whose transitions can consume input
+symbols, produce output symbols, and carry weights or costs. It can represent
+mappings between sequences rather than requiring a one-to-one character
+correspondence. Separate transducers for the input mapping and language model
+can be composed into a combined search space, allowing the decoder to find
+high-ranking output candidates. Hellsten et
+al.~\cite{hellsten-etal-2017-transliterated} apply this approach to mobile
+keyboards for South Asian languages, reporting word error rate reductions from
+19.5\% to 16.4\% for Hindi and from 26.2\% to 22.6\% for Tamil. Their systems
+also demonstrate operation within a latency of about 20~ms and a model size of
+about 10~MB.
+
+Kirov et al.~\cite{10.1162/coli_a_00510} investigate context-aware
+transliteration of full sentences in twelve South Asian languages. Their
+approach uses non-parallel text resources and simulated parallel data to improve
+transliteration when directly paired sentence data is scarce. Their best systems
+combine multiple models, including large pretrained language models. These
+results demonstrate the value of contextual information, but the reported
+systems are not direct evidence that the same approach would meet the memory and
+latency constraints of an offline Android keyboard.
+
+\subsection{Implications for Amharic}
+
+The studies agree that fixed mappings alone do not resolve ambiguity, but their
+results cannot be ranked against one another. The Amharic studies measure batch
+conversion on different test sets and report accuracy, whereas the decoding
+studies measure word error rate or sentence conversion in other languages.
+Overall, the evidence shows that broad rules improve coverage and that a
+language model is needed to choose among candidates. Neither decoding study
+evaluates Amharic, so their accuracy figures cannot be assumed to transfer.
+Statistical decoding can rank ambiguous and unseen input, but it requires
+training data and may use more memory than a rule table. This project therefore
+separates the input mapping from the language model, and compares finite-state
+decoding with a simpler longest-match approach on Amharic data.

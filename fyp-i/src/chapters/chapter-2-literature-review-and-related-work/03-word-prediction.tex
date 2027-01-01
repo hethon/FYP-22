@@ -1,0 +1,71 @@
+\section{Word Prediction}
+
+Word completion proposes the rest of a word from the letters already typed, and
+next-word prediction proposes a word before any letter is typed. Amharic has
+rich inflectional and derivational morphology, including prefixes and suffixes,
+while its Semitic root-and-pattern morphology also creates internal variation in
+word forms. Consequently, a finite word list cannot cover every possible form,
+making both tasks useful and challenging~\cite{tonja-etal-2023-natural}.
+
+\subsection{N-gram Models}
+
+An N-gram model estimates the probability of a word from the $N - 1$ words
+before it. Here $w_i$ is the word in position $i$ of a sentence. A unigram model
+uses $P(w_i)$, a bigram model $P(w_i \mid w_{i-1})$, and a trigram model
+$P(w_i \mid w_{i-2}, w_{i-1})$. The simplest estimate of a bigram probability
+divides counts observed in a corpus:
+\begin{equation}
+  P(w_i \mid w_{i-1}) = \frac{\mathrm{count}(w_{i-1}\, w_i)}{\mathrm{count}(w_{i-1})} \label{eq:bigram}
+\end{equation}
+where $\mathrm{count}(\cdot)$ is the number of times a word or word sequence
+occurs in the corpus. Longer contexts are more informative but occur less often,
+so their counts are less reliable, and an unseen sequence receives a probability
+of zero. \textit{Smoothing} reserves some probability for unseen sequences.
+\textit{Backoff} uses a shorter context when the longer one has too little
+evidence, and \textit{interpolation} mixes the estimates from several orders.
+Chen and Goodman~\cite{chen1999} found on English text that the relative
+performance of smoothing methods changes with the amount of training data and
+the model order. Higher-order models can require larger storage tables, although
+pruning and other compression techniques can reduce this cost on a phone.
+
+\subsection{Amharic Studies}
+
+Early work at Addis Ababa University studied statistical word sequence
+prediction for Amharic~\cite{nuniyat2011amharic, tigist2014amharic}.
+Kifle~\cite{kifle-2019-amharic} reports 29\% keystroke savings with a bigram
+model that uses detailed part-of-speech tags, trained on 680,000 tagged words.
+It outperformed the trigram model and the models without such tags, but the test
+set of 100 phrases is small.
+
+Endalie et al.~\cite{10.1371/journal.pone.0273156} trained neural networks on
+63,300 sentences and report 78.6\% test accuracy for a combined \ac{bilstm} and
+\ac{gru} model, against 75.0\% for \ac{lstm} alone and 73.5\% for \ac{gru}
+alone. Neural models can use longer context, but may require more memory and
+computation than a compact N-gram model, depending on their architecture and
+deployment optimizations.
+
+\subsection{Comparing Results}
+
+Prediction accuracy measures how often a model proposes the correct word.
+\ac{kss} measures the reduction in key presses:
+\begin{equation}
+  \mathrm{KSS} = \frac{K_{\mathrm{without}} - K_{\mathrm{with}}}
+                      {K_{\mathrm{without}}}
+                 \times 100\% \label{eq:kss}
+\end{equation}
+where $K_{\mathrm{without}}$ and $K_{\mathrm{with}}$ are the numbers of key
+presses needed to enter the same text without and with prediction. An accurate
+prediction saves little if it arrives after most of the word has been typed, so
+the two figures above cannot be compared. The studies also evaluate prediction
+on its own, not inside an Android keyboard with transliteration and a user
+dictionary. This project therefore compares N-gram orders and smoothing or
+backoff schemes on Amharic data, and measures keystroke savings within the
+complete input method.
+
+The Amharic evidence therefore shows that prediction is feasible, but does not
+establish which model is most suitable for a phone. In Kifle's experiment, the
+bigram model outperformed the trigram model, whereas Endalie et al.\
+obtained their best reported accuracy from a combined neural model. These
+results come from different datasets and evaluation measures, so they do not
+establish that either model family is generally superior. Neither study reports
+memory use or latency on a mobile device.

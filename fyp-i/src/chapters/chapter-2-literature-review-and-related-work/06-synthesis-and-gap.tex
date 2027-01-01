@@ -1,0 +1,61 @@
+\section{Synthesis and Gap Statement}
+
+Table~\ref{tab:study-comparison} compares the main studies on the problem
+addressed, method, data, reported result, and main limitation. The results use
+different measures and data, so they are not a ranking.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Comparison of representative studies}
+  \label{tab:study-comparison}
+  \begin{tabular}{|P{0.19\textwidth}|P{0.17\textwidth}|P{0.16\textwidth}|P{0.18\textwidth}|P{0.17\textwidth}|}
+    \hline
+    \textbf{Study and problem} & \textbf{Method} & \textbf{Data} & \textbf{Reported result} & \textbf{Limitation} \tabularnewline \hline Tedla~\cite{tedla2015amliteamharictransliterationusing}: transliteration & Key map dictionary & Three random test datasets & Accuracy 97.7\%, 99.7\%, and 98.4\% & Not an interactive keyboard evaluation \tabularnewline \hline Abebaw et al.~\cite{abebaw2023}: transliteration & Engineered rules & Words and personal names & Accuracy 75.8\% and 84.6\% & Word-level transliteration evaluation \tabularnewline \hline Hellsten et al.~\cite{hellsten-etal-2017-transliterated}: keyboard decoding & Transducers with N-gram model & South Asian languages & Word error rate 19.5 to 16.4\% (Hindi) & Amharic not tested \tabularnewline \hline Gezmu et al.~\cite{gezmu-etal-2018-portable}: spelling correction & Noisy channel with trigram model & CACO training corpus (18.9 million tokens) & Top-five correction 77\% (CACO) & Non-word errors only \tabularnewline \hline Demilie and Salau~\cite{Demilie2022}: spelling correction & Dictionary-based detection and correction & Dictionary files for six languages & F-measure 89.57\% (Amharic) & Dictionary-based approach \tabularnewline \hline Kifle~\cite{kifle-2019-amharic}: prediction & Bigram with detailed part-of-speech tags & 680,000 tagged words; 100 test phrases & Keystroke savings 29\% & Small phrase test set; depends on POS tagging \tabularnewline \hline Endalie et al.~\cite{10.1371/journal.pone.0273156}: prediction & BiLSTM-GRU network & 63,300 sentences & Test accuracy 78.6\% & No Android keyboard evaluation \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+Four conclusions from the literature shape this project. First, weighted
+finite-state transducers can improve transliterated mobile keyboard input, as
+demonstrated for South Asian languages, although this result does not establish
+performance for Amharic~\cite{hellsten-etal-2017-transliterated}. Second,
+corpus-driven methods have been applied to Amharic spelling correction and word
+prediction~\cite{gezmu-etal-2018-portable, kifle-2019-amharic}, but the reviewed
+studies do not evaluate these components together in an Android keyboard. Third,
+homophone normalization can remove distinctions between written forms; it should
+therefore be treated as an explicit orthographic decision rather than a neutral
+preprocessing step~\cite{nigatu2025case}. Fourth, claims about typing speed and
+accuracy require end-to-end evaluation with human participants and clearly
+defined metrics~\cite{soukoreff2003}.
+
+\subsection{Research Gap}
+
+Among the Amharic studies reviewed in this chapter, we did not identify an
+evaluation that integrates transliteration, spelling correction, and word
+prediction in an Android keyboard while users enter informal Latin-script
+Amharic.
+
+\subsection{Engineering Gap}
+
+In the preliminary hands-on evaluation of four Android keyboards, none was
+observed to provide the complete combination of flexible transliteration,
+tolerance of typing errors, word completion, next-word prediction, Ge'ez numeral
+conversion, Ethiopic punctuation, and undo of committed conversions.
+
+\subsection{Evaluation Gap}
+
+The reviewed Amharic studies use different measures on different data. They do
+not report end-to-end typing speed and error rates from human participants using
+an Android keyboard.
+
+\subsection{Importance and Response}
+
+These gaps matter to Amharic-speaking Android users who type for everyday
+messaging, education, journalism, and professional communication. Rigid mappings
+can constrain how users enter words, incomplete candidate lists can require
+additional correction, and the absence of prediction can increase the number of
+required key presses. Indiscriminate homophone normalization can also remove
+distinctions between written forms. The project responds by integrating the
+required functions in a single offline input method and evaluating it against
+existing keyboards through automated benchmarks and a controlled user study.

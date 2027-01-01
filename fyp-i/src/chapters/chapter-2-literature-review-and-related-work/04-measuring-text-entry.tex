@@ -1,0 +1,59 @@
+\section{Measuring Text Entry}
+
+Text entry methods are judged by speed, accuracy, and perceived usability.
+
+\subsection{Speed}
+
+Speed is usually reported in \ac{wpm}, where a ``word'' is conventionally five
+characters:
+\begin{equation}
+  \mathrm{WPM} = \frac{|T| - 1}{S} \times 60 \times \frac{1}{5} \label{eq:wpm}
+\end{equation}
+where $|T|$ is the length of the transcribed text and $S$ is the time in seconds
+from the first to the last character. This convention comes from alphabetic text
+and does not transfer directly to Ethiopic script, where one character usually
+stands for a syllable. Latin keys pressed and Ethiopic characters produced must
+also be kept apart. This project therefore reports speed as Ethiopic characters
+per minute of final text, which is comparable across phonetic and direct-entry
+keyboards. \ac{kspc}, calculated as the total number of physical key presses
+divided by the number of characters in the final Ethiopic text, is reported
+separately.
+
+\subsection{Accuracy}
+
+Soukoreff and MacKenzie~\cite{soukoreff2003} show that earlier error measures
+each miss part of the picture, because participants can trade one kind of error
+for another by correcting more or less. With $C$ correct characters, $INF$
+incorrect characters left in the text, and $IF$ incorrect characters that were
+later fixed, they define:
+\begin{equation}
+  E_{\mathrm{u}} = \frac{INF}{C + INF + IF}, \qquad E_{\mathrm{c}}
+                 = \frac{IF}{C + INF + IF} \label{eq:error-rates}
+\end{equation}
+where $E_{\mathrm{u}}$ is the uncorrected error rate and $E_{\mathrm{c}}$ is the
+corrected error rate. The total error rate is $E_{\mathrm{u}} + E_{\mathrm{c}}$.
+These measures are based on character-level differences between the presented
+and transcribed texts, rather than on the number of key presses. This
+distinction is important for phonetic entry, where several Latin key presses may
+produce one Ethiopic character. Uncorrected errors can be identified by
+comparing the presented and final Ethiopic texts. Identifying corrected errors
+additionally requires recording editing actions, such as deletions and
+replacements, during the task.
+
+\subsection{Task and Usability}
+
+Controlled experiments need a known source text. MacKenzie and
+Soukoreff~\cite{mackenzie2003} published a set of 500 English phrases for this
+purpose. An Amharic phrase set must therefore be prepared, accounting for phrase
+length, character distribution, and linguistic difficulty. Perceived usability
+is commonly measured with the ten-item \ac{sus}~\cite{brooke1996}, which
+produces a score on a scale from 0 to 100.
+
+The measures answer different questions. Speed or error rate alone can mislead,
+because a participant can gain speed by leaving errors uncorrected, and \ac{sus}
+records perceived usability rather than typing performance. They therefore need
+to be reported together. The Amharic studies reviewed above report word
+accuracy, suggestion validity, prediction accuracy, or keystroke savings, which
+describe a component in isolation. The reviewed studies do not report an
+end-to-end human typing evaluation of the kind required to determine whether
+improvements in these measures translate into faster or more accurate typing.
